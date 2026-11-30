@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "蓝宝 OA 助手",
+  "version": "0.1.0",
+  "description": "为蓝宝流程工作台提供 OA 登录态、实时待办与流程发起入口",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://dp.cscec8b.com.cn:*/*",
+    "http://127.0.0.1:28110/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "蓝宝 OA 助手"
+  },
+  "options_page": "options.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' ws://127.0.0.1:28110 http://127.0.0.1:28110 https://dp.cscec8b.com.cn:28444"
+  }
+}

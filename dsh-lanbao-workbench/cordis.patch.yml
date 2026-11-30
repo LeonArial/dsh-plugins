@@ -1,0 +1,5 @@
+# 插入蓝宝流程工作台插件。
+# 行名必须就是包名本身：浏览器半边挂在以包名为行名的 Loader 行上。
+- insert:
+    - id: lanbao-workbench
+      name: dsh-lanbao-workbench

@@ -1,0 +1,3051 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-30T06:59:45.733Z",
+  "systems": [
+    {
+      "id": "oa-desktop",
+      "label": "OA 流程",
+      "baseUrl": "https://dp.cscec8b.com.cn:28444",
+      "entryUrl": "https://dp.cscec8b.com.cn:28444/main/portal/bpm/initiate-approval/approval-card",
+      "color": "#3b82f6"
+    },
+    {
+      "id": "oa-mobile",
+      "label": "快捷流程",
+      "baseUrl": "https://dp.cscec8b.com.cn:28444",
+      "entryUrl": "https://dp.cscec8b.com.cn:28444/main-mobile/portal/6974925013506605732/main-mobile/portal/spacemenu/-1503878751196866604",
+      "color": "#14b8a6"
+    },
+    {
+      "id": "dosm",
+      "label": "工单服务",
+      "baseUrl": "https://app.cscec8b.com.cn:18090",
+      "entryUrl": "https://app.cscec8b.com.cn:18090/dosm/dosm/serviceDirectory",
+      "color": "#8b5cf6"
+    }
+  ],
+  "categories": [
+    {
+      "id": "9121722976056346849",
+      "system": "oa-desktop",
+      "parentId": "2303691630411314007",
+      "name": "综合管理部",
+      "path": "云汉数科 / 综合管理部",
+      "sort": 1,
+      "icon": null
+    },
+    {
+      "id": "2303691630411314007",
+      "system": "oa-desktop",
+      "parentId": null,
+      "name": "云汉数科",
+      "path": "云汉数科",
+      "sort": 1,
+      "icon": null
+    },
+    {
+      "id": "-6793628258284119421",
+      "system": "oa-desktop",
+      "parentId": null,
+      "name": "通用流程",
+      "path": "通用流程",
+      "sort": 1,
+      "icon": null
+    },
+    {
+      "id": "-8507201148757018820",
+      "system": "oa-desktop",
+      "parentId": "2303691630411314007",
+      "name": "财经管理部",
+      "path": "云汉数科 / 财经管理部",
+      "sort": 2,
+      "icon": null
+    },
+    {
+      "id": "847716644279235287",
+      "system": "oa-desktop",
+      "parentId": null,
+      "name": "财务流程",
+      "path": "财务流程",
+      "sort": 2,
+      "icon": null
+    },
+    {
+      "id": "7716675658655900673",
+      "system": "oa-desktop",
+      "parentId": null,
+      "name": "法律合规流程",
+      "path": "法律合规流程",
+      "sort": 3,
+      "icon": null
+    },
+    {
+      "id": "-4303215289697530707",
+      "system": "oa-desktop",
+      "parentId": "2303691630411314007",
+      "name": "人工智能中心",
+      "path": "云汉数科 / 人工智能中心",
+      "sort": 4,
+      "icon": null
+    },
+    {
+      "id": "-1942130277615633720",
+      "system": "oa-desktop",
+      "parentId": null,
+      "name": "投资业务流程",
+      "path": "投资业务流程",
+      "sort": 5,
+      "icon": null
+    },
+    {
+      "id": "-6320543563083361924",
+      "system": "oa-desktop",
+      "parentId": null,
+      "name": "办公业务流程",
+      "path": "办公业务流程",
+      "sort": 6,
+      "icon": null
+    },
+    {
+      "id": "4616209595830520532",
+      "system": "oa-desktop",
+      "parentId": null,
+      "name": "信息化流程",
+      "path": "信息化流程",
+      "sort": 7,
+      "icon": null
+    },
+    {
+      "id": "-6420972551127749763",
+      "system": "oa-desktop",
+      "parentId": null,
+      "name": "运营业务流程",
+      "path": "运营业务流程",
+      "sort": 9,
+      "icon": null
+    },
+    {
+      "id": "-3203935370468568235",
+      "system": "oa-desktop",
+      "parentId": null,
+      "name": "工程研究院流程",
+      "path": "工程研究院流程",
+      "sort": 10,
+      "icon": null
+    },
+    {
+      "id": "4548971263435093534",
+      "system": "oa-desktop",
+      "parentId": null,
+      "name": "科创业务流程",
+      "path": "科创业务流程",
+      "sort": 11,
+      "icon": null
+    },
+    {
+      "id": "7430778849287820192",
+      "system": "oa-desktop",
+      "parentId": null,
+      "name": "设计管理总院流程",
+      "path": "设计管理总院流程",
+      "sort": 9999,
+      "icon": null
+    },
+    {
+      "id": "6604134751323524914",
+      "system": "oa-desktop",
+      "parentId": null,
+      "name": "其它",
+      "path": "其它",
+      "sort": 9999,
+      "icon": null
+    },
+    {
+      "id": "oa-mobile:shortcut",
+      "system": "oa-mobile",
+      "parentId": null,
+      "name": "快捷流程",
+      "path": "快捷流程",
+      "sort": 0,
+      "icon": null
+    },
+    {
+      "id": "8d21d68fd2e8417d87c96e5c3d080b5c",
+      "system": "dosm",
+      "parentId": null,
+      "name": "局总部流程",
+      "path": "局总部流程",
+      "sort": 0,
+      "icon": "{\"color\":\"rgba(78,131,253,1)\",\"hexColor\":\"#4E83FD\",\"iconCode\":\"bti-bugs\",\"iconType\":\"builtIn\"}"
+    },
+    {
+      "id": "a3eef117e59e45ff8e4e2ac88a870ee6",
+      "system": "dosm",
+      "parentId": "8d21d68fd2e8417d87c96e5c3d080b5c",
+      "name": "机房管理",
+      "path": "局总部流程 / 机房管理",
+      "sort": 0,
+      "icon": "{\"color\":\"rgba(78,131,253,1)\",\"hexColor\":\"#4E83FD\",\"iconCode\":\"bti-bugs\",\"iconType\":\"builtIn\"}"
+    },
+    {
+      "id": "11eecaae2b8b496b8887d069d28415a3",
+      "system": "dosm",
+      "parentId": "8d21d68fd2e8417d87c96e5c3d080b5c",
+      "name": "服务申请",
+      "path": "局总部流程 / 服务申请",
+      "sort": 0,
+      "icon": null
+    },
+    {
+      "id": "b53297fcb2284e7db17c3e84573d9e34",
+      "system": "dosm",
+      "parentId": "8d21d68fd2e8417d87c96e5c3d080b5c",
+      "name": "账号申请",
+      "path": "局总部流程 / 账号申请",
+      "sort": 0,
+      "icon": null
+    },
+    {
+      "id": "f382cd724075425a96ef7bbc24f4c4d9",
+      "system": "dosm",
+      "parentId": "8d21d68fd2e8417d87c96e5c3d080b5c",
+      "name": "权限申请",
+      "path": "局总部流程 / 权限申请",
+      "sort": 0,
+      "icon": null
+    },
+    {
+      "id": "809885629e70406487e6d99ea16e605e",
+      "system": "dosm",
+      "parentId": "8d21d68fd2e8417d87c96e5c3d080b5c",
+      "name": "资源申请",
+      "path": "局总部流程 / 资源申请",
+      "sort": 0,
+      "icon": null
+    },
+    {
+      "id": "bdb242e8543e404f80407d99b25dd164",
+      "system": "dosm",
+      "parentId": null,
+      "name": "云汉内部流程",
+      "path": "云汉内部流程",
+      "sort": 1,
+      "icon": "{\"iconCode\":\"/gateway/dosm/api/v2/file/review?id=3d75a2f9e8444721af5d371f7f994e7e\",\"iconType\":\"custom\"}"
+    },
+    {
+      "id": "8925a258f46b4144923c543f43f22924",
+      "system": "dosm",
+      "parentId": "bdb242e8543e404f80407d99b25dd164",
+      "name": "IT运营流程",
+      "path": "云汉内部流程 / IT运营流程",
+      "sort": 0,
+      "icon": null
+    },
+    {
+      "id": "32a28d452a764ea6bd02edaf3f88853a",
+      "system": "dosm",
+      "parentId": "bdb242e8543e404f80407d99b25dd164",
+      "name": "IT 资源申请",
+      "path": "云汉内部流程 / IT 资源申请",
+      "sort": 1,
+      "icon": null
+    },
+    {
+      "id": "d024c8503927435584447abd3b53ebca",
+      "system": "dosm",
+      "parentId": "bdb242e8543e404f80407d99b25dd164",
+      "name": "IT 管理流程",
+      "path": "云汉内部流程 / IT 管理流程",
+      "sort": 2,
+      "icon": null
+    },
+    {
+      "id": "a8a9c1dd28844e82b7d8885739a25f37",
+      "system": "dosm",
+      "parentId": "bdb242e8543e404f80407d99b25dd164",
+      "name": "业务系统管理",
+      "path": "云汉内部流程 / 业务系统管理",
+      "sort": 3,
+      "icon": null
+    },
+    {
+      "id": "226af0ac134c4aebb7064d8f53a71090",
+      "system": "dosm",
+      "parentId": "bdb242e8543e404f80407d99b25dd164",
+      "name": "权限申请",
+      "path": "云汉内部流程 / 权限申请",
+      "sort": 4,
+      "icon": null
+    },
+    {
+      "id": "88434f0675b54b88bdfea9550661a90e",
+      "system": "dosm",
+      "parentId": "bdb242e8543e404f80407d99b25dd164",
+      "name": "账号申请",
+      "path": "云汉内部流程 / 账号申请",
+      "sort": 5,
+      "icon": null
+    },
+    {
+      "id": "3a3134334c334c12b46ec366b47e9efd",
+      "system": "dosm",
+      "parentId": "bdb242e8543e404f80407d99b25dd164",
+      "name": "服务申请",
+      "path": "云汉内部流程 / 服务申请",
+      "sort": 6,
+      "icon": null
+    },
+    {
+      "id": "dcb9c43f49a04de7b715c4d20392ae06",
+      "system": "dosm",
+      "parentId": "bdb242e8543e404f80407d99b25dd164",
+      "name": "机房管理",
+      "path": "云汉内部流程 / 机房管理",
+      "sort": 7,
+      "icon": null
+    },
+    {
+      "id": "4da1cea81dbc47a0953004956e25be0c",
+      "system": "dosm",
+      "parentId": "bdb242e8543e404f80407d99b25dd164",
+      "name": "资源申请",
+      "path": "云汉内部流程 / 资源申请",
+      "sort": 8,
+      "icon": null
+    },
+    {
+      "id": "b4437204abce443398d368bcea6a57ea",
+      "system": "dosm",
+      "parentId": "bdb242e8543e404f80407d99b25dd164",
+      "name": "工单服务",
+      "path": "云汉内部流程 / 工单服务",
+      "sort": 9,
+      "icon": "{\"color\":\"rgba(78,131,253,1)\",\"hexColor\":\"#4E83FD\",\"iconCode\":\"bti-bugs\",\"iconType\":\"builtIn\"}"
+    },
+    {
+      "id": "9cff660dc54347b2870c0986c421a66d",
+      "system": "dosm",
+      "parentId": "bdb242e8543e404f80407d99b25dd164",
+      "name": "咨询服务",
+      "path": "云汉内部流程 / 咨询服务",
+      "sort": 10,
+      "icon": null
+    },
+    {
+      "id": "2f67e5117d124d288bf376fdd7161c6e",
+      "system": "dosm",
+      "parentId": null,
+      "name": "云汉对外服务流程",
+      "path": "云汉对外服务流程",
+      "sort": 2,
+      "icon": "{\"color\":\"rgba(78,131,253,1)\",\"hexColor\":\"#4E83FD\",\"iconCode\":\"bti-bugs\",\"iconType\":\"builtIn\"}"
+    },
+    {
+      "id": "7ba039d2ccd04573a3a54df99a4ba748",
+      "system": "dosm",
+      "parentId": "2f67e5117d124d288bf376fdd7161c6e",
+      "name": "资源申请",
+      "path": "云汉对外服务流程 / 资源申请",
+      "sort": 0,
+      "icon": null
+    },
+    {
+      "id": "0b2afeb32ff441478b09de74035e9b04",
+      "system": "dosm",
+      "parentId": "2f67e5117d124d288bf376fdd7161c6e",
+      "name": "服务申请",
+      "path": "云汉对外服务流程 / 服务申请",
+      "sort": 0,
+      "icon": null
+    }
+  ],
+  "items": [
+    {
+      "id": "oa-desktop:-4024996929630311949",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "信息化需求申请流程",
+      "description": null,
+      "categoryId": "4616209595830520532",
+      "categoryPath": "信息化流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic2560722229952531880/xqsqdDetailPage?templateId=-4024996929630311949&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-4024996929630311949",
+        "appName": "dynamic2560722229952531880",
+        "pageUrl": "xqsqdDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-786426804418781410",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "信息系统建设申请流程",
+      "description": null,
+      "categoryId": "4616209595830520532",
+      "categoryPath": "信息化流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic2560722229952531880/xxxtjssqb?templateId=-786426804418781410&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-786426804418781410",
+        "appName": "dynamic2560722229952531880",
+        "pageUrl": "xxxtjssqb"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:4129719308239393817",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "特例模型报销申请流程",
+      "description": null,
+      "categoryId": "-4303215289697530707",
+      "categoryPath": "云汉数科 / 人工智能中心",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic2344856100486333609/tlmxbxsqbDetailPage?templateId=4129719308239393817&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "4129719308239393817",
+        "appName": "dynamic2344856100486333609",
+        "pageUrl": "tlmxbxsqbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-7588225099283956503",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "特例模型申请流程",
+      "description": null,
+      "categoryId": "-4303215289697530707",
+      "categoryPath": "云汉数科 / 人工智能中心",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic2344856100486333609/tlmxsqbDetailPage?templateId=-7588225099283956503&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-7588225099283956503",
+        "appName": "dynamic2344856100486333609",
+        "pageUrl": "tlmxsqbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-5805181006961823105",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "信息化项目评审流程",
+      "description": null,
+      "categoryId": "4616209595830520532",
+      "categoryPath": "信息化流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic876100262889932111/ITxmpsyjbDetailPage?templateId=-5805181006961823105&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-5805181006961823105",
+        "appName": "dynamic876100262889932111",
+        "pageUrl": "ITxmpsyjbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:2864710430875714433",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "通用模型席位申请流程",
+      "description": null,
+      "categoryId": "-4303215289697530707",
+      "categoryPath": "云汉数科 / 人工智能中心",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic2344856100486333609/tymxxwsqbDetailPage?templateId=2864710430875714433&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "2864710430875714433",
+        "appName": "dynamic2344856100486333609",
+        "pageUrl": "tymxxwsqbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:6794945888233802413",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "信息化项目验收申请流程",
+      "description": null,
+      "categoryId": "4616209595830520532",
+      "categoryPath": "信息化流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic876100262889932111/ITxmyssqbDetailPage?templateId=6794945888233802413&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "6794945888233802413",
+        "appName": "dynamic876100262889932111",
+        "pageUrl": "ITxmyssqbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-8797520226106178216",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "信息化项目结算申请流程",
+      "description": null,
+      "categoryId": "4616209595830520532",
+      "categoryPath": "信息化流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic876100262889932111/xxhxmjssqdDetailPage?templateId=-8797520226106178216&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-8797520226106178216",
+        "appName": "dynamic876100262889932111",
+        "pageUrl": "xxhxmjssqdDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-5073132446556134054",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "二级单位系统集成申请",
+      "description": null,
+      "categoryId": "4616209595830520532",
+      "categoryPath": "信息化流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic2560722229952531880/ejdwxtjcsqDetailPage?templateId=-5073132446556134054&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-5073132446556134054",
+        "appName": "dynamic2560722229952531880",
+        "pageUrl": "ejdwxtjcsqDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:4988910917076821396",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "新产品体系人员进入申请流程",
+      "description": null,
+      "categoryId": "4548971263435093534",
+      "categoryPath": "科创业务流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic6533968667369033321/xcptxryjrsqb?templateId=4988910917076821396&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "4988910917076821396",
+        "appName": "dynamic6533968667369033321",
+        "pageUrl": "xcptxryjrsqb"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-2291838357651510563",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "技术服务申请流程",
+      "description": null,
+      "categoryId": "-3203935370468568235",
+      "categoryPath": "工程研究院流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic6533968667369033321/jishufuwulianxibiao?templateId=-2291838357651510563&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-2291838357651510563",
+        "appName": "dynamic6533968667369033321",
+        "pageUrl": "jishufuwulianxibiao"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-1470763776048837025",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "特殊法人公司用印申请流程",
+      "description": null,
+      "categoryId": "-6793628258284119421",
+      "categoryPath": "通用流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic757901427125735114/tsfrgsyyDetailPage?templateId=-1470763776048837025&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-1470763776048837025",
+        "appName": "dynamic757901427125735114",
+        "pageUrl": "tsfrgsyyDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:602595343284292020",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "中建八局境内承包合同（特殊条款）",
+      "description": null,
+      "categoryId": "7716675658655900673",
+      "categoryPath": "法律合规流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/yongyinguanli7732938640187408415/jncbhetongpingshenbia?templateId=602595343284292020&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "602595343284292020",
+        "appName": "yongyinguanli7732938640187408415",
+        "pageUrl": "jncbhetongpingshenbia"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:9112365415320274303",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "中建八局合同评审流程",
+      "description": null,
+      "categoryId": "7716675658655900673",
+      "categoryPath": "法律合规流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/yongyinguanli7732938640187408415/hetongpingshenbiao?templateId=9112365415320274303&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "9112365415320274303",
+        "appName": "yongyinguanli7732938640187408415",
+        "pageUrl": "hetongpingshenbiao"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-8311299773495939640",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "股东会议题",
+      "description": null,
+      "categoryId": "7716675658655900673",
+      "categoryPath": "法律合规流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/yongyinguanli7732938640187408415/gudonghuiyitipingshen?templateId=-8311299773495939640&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-8311299773495939640",
+        "appName": "yongyinguanli7732938640187408415",
+        "pageUrl": "gudonghuiyitipingshen"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:2464946776131780860",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "中建八局行政印章使用申请流程",
+      "description": null,
+      "categoryId": "-6793628258284119421",
+      "categoryPath": "通用流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/yongyinguanli7732938640187408415/yzsysqb?templateId=2464946776131780860&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "2464946776131780860",
+        "appName": "yongyinguanli7732938640187408415",
+        "pageUrl": "yzsysqb"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:3831560192850883627",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "中建八局合同印章使用申请流程",
+      "description": null,
+      "categoryId": "-6793628258284119421",
+      "categoryPath": "通用流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/yongyinguanli7732938640187408415/yzsysqbfw?templateId=3831560192850883627&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "3831560192850883627",
+        "appName": "yongyinguanli7732938640187408415",
+        "pageUrl": "yzsysqbfw"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-5422431094389158633",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "印章刻制申请表",
+      "description": null,
+      "categoryId": "-6793628258284119421",
+      "categoryPath": "通用流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/yongyinguanli7732938640187408415/yzkzsqbzz?templateId=-5422431094389158633&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-5422431094389158633",
+        "appName": "yongyinguanli7732938640187408415",
+        "pageUrl": "yzkzsqbzz"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-925015611983537003",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "离职申请流程",
+      "description": null,
+      "categoryId": "9121722976056346849",
+      "categoryPath": "云汉数科 / 综合管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic6083987330669757416/lzjjsqDetailPage?templateId=-925015611983537003&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-925015611983537003",
+        "appName": "dynamic6083987330669757416",
+        "pageUrl": "lzjjsqDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-1031639591889581635",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "设计管理总院设计生产立项流程",
+      "description": null,
+      "categoryId": "7430778849287820192",
+      "categoryPath": "设计管理总院流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic5566621417825717246/sjglzysjsclxlc?templateId=-1031639591889581635&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-1031639591889581635",
+        "appName": "dynamic5566621417825717246",
+        "pageUrl": "sjglzysjsclxlc"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:1589280000274566783",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "二、三级单位自主深化设计审核审批流程",
+      "description": null,
+      "categoryId": "7430778849287820192",
+      "categoryPath": "设计管理总院流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic9016328830242014166/sjdwzzshsjshsplc?templateId=1589280000274566783&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "1589280000274566783",
+        "appName": "dynamic9016328830242014166",
+        "pageUrl": "sjdwzzshsjshsplc"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:5539386383409301713",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "八局设计市场流程（二级单位 印章使用流程-设计业务）",
+      "description": null,
+      "categoryId": "7430778849287820192",
+      "categoryPath": "设计管理总院流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic9016328830242014166/bjsjsclcejdwyzsylcsjyw?templateId=5539386383409301713&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "5539386383409301713",
+        "appName": "dynamic9016328830242014166",
+        "pageUrl": "bjsjsclcejdwyzsylcsjyw"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-7220565784104350123",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "八局设计市场流程（代收代付保证金审批表-设计业务）",
+      "description": null,
+      "categoryId": "7430778849287820192",
+      "categoryPath": "设计管理总院流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic9016328830242014166/dsdfbzjspsrxx?templateId=-7220565784104350123&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-7220565784104350123",
+        "appName": "dynamic9016328830242014166",
+        "pageUrl": "dsdfbzjspsrxx"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:906612790942295478",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "二级单位、总院立项申请局用印审批流程",
+      "description": null,
+      "categoryId": "7430778849287820192",
+      "categoryPath": "设计管理总院流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic9016328830242014166/ejdwzylxsqjyysplc?templateId=906612790942295478&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "906612790942295478",
+        "appName": "dynamic9016328830242014166",
+        "pageUrl": "ejdwzylxsqjyysplc"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:7405512362893390485",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "八局设计专业用印流程 （二级单位、总院）",
+      "description": null,
+      "categoryId": "7430778849287820192",
+      "categoryPath": "设计管理总院流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic9016328830242014166/bjsjzyyylcejdwzy?templateId=7405512362893390485&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "7405512362893390485",
+        "appName": "dynamic9016328830242014166",
+        "pageUrl": "bjsjzyyylcejdwzy"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:3317105072984727583",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "八局设计市场流程（设计项目立项评审表）",
+      "description": null,
+      "categoryId": "7430778849287820192",
+      "categoryPath": "设计管理总院流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic9016328830242014166/sjxmlxpsb?templateId=3317105072984727583&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "3317105072984727583",
+        "appName": "dynamic9016328830242014166",
+        "pageUrl": "sjxmlxpsb"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-2810477098497261487",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "八局设计生产审图及评审立项审批流程（二级单位）",
+      "description": null,
+      "categoryId": "7430778849287820192",
+      "categoryPath": "设计管理总院流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic9016328830242014166/bjsjscstjpslxsplcsr?templateId=-2810477098497261487&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-2810477098497261487",
+        "appName": "dynamic9016328830242014166",
+        "pageUrl": "bjsjscstjpslxsplcsr"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-7876243479976937437",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "采购控制价审批表",
+      "description": null,
+      "categoryId": "-8507201148757018820",
+      "categoryPath": "云汉数科 / 财经管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic2324282922592521164/cgkzjspbDetailPage?templateId=-7876243479976937437&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-7876243479976937437",
+        "appName": "dynamic2324282922592521164",
+        "pageUrl": "cgkzjspbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-6858508068149744657",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "重大事项汇报会签流程",
+      "description": null,
+      "categoryId": "9121722976056346849",
+      "categoryPath": "云汉数科 / 综合管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic6083987330669757416/zdsxhbhqbDetailPage?templateId=-6858508068149744657&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-6858508068149744657",
+        "appName": "dynamic6083987330669757416",
+        "pageUrl": "zdsxhbhqbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:4824709132941231043",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "办公设备采购申请流程",
+      "description": null,
+      "categoryId": "9121722976056346849",
+      "categoryPath": "云汉数科 / 综合管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic6083987330669757416/bgsbcgsqDetailPage?templateId=4824709132941231043&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "4824709132941231043",
+        "appName": "dynamic6083987330669757416",
+        "pageUrl": "bgsbcgsqDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:6602825036356518248",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "会议纪要会签审批流程",
+      "description": null,
+      "categoryId": "9121722976056346849",
+      "categoryPath": "云汉数科 / 综合管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic6083987330669757416/wjhqlcDetailPage?templateId=6602825036356518248&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "6602825036356518248",
+        "appName": "dynamic6083987330669757416",
+        "pageUrl": "wjhqlcDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:4108727889298784591",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "固定资产购置、处置申请流程",
+      "description": null,
+      "categoryId": "9121722976056346849",
+      "categoryPath": "云汉数科 / 综合管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic6083987330669757416/gdzcgzczsqxqy?templateId=4108727889298784591&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "4108727889298784591",
+        "appName": "dynamic6083987330669757416",
+        "pageUrl": "gdzcgzczsqxqy"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:459358101459400120",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "印章使用申请流程",
+      "description": null,
+      "categoryId": "9121722976056346849",
+      "categoryPath": "云汉数科 / 综合管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic6083987330669757416/yzsysqbDetailPage?templateId=459358101459400120&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "459358101459400120",
+        "appName": "dynamic6083987330669757416",
+        "pageUrl": "yzsysqbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-8109591326721498313",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "应聘人员面试评价表流程",
+      "description": null,
+      "categoryId": "9121722976056346849",
+      "categoryPath": "云汉数科 / 综合管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic6083987330669757416/yprymspjbDetailPage?templateId=-8109591326721498313&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-8109591326721498313",
+        "appName": "dynamic6083987330669757416",
+        "pageUrl": "yprymspjbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-1964248704268071513",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "印章刻制申请流程",
+      "description": null,
+      "categoryId": "9121722976056346849",
+      "categoryPath": "云汉数科 / 综合管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic6083987330669757416/yzkzsqbDetailPage?templateId=-1964248704268071513&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-1964248704268071513",
+        "appName": "dynamic6083987330669757416",
+        "pageUrl": "yzkzsqbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-4805868762224602356",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "内部讲师授课津贴审批流程",
+      "description": null,
+      "categoryId": "9121722976056346849",
+      "categoryPath": "云汉数科 / 综合管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic6083987330669757416/nbjsskjtspbDetailPage?templateId=-4805868762224602356&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-4805868762224602356",
+        "appName": "dynamic6083987330669757416",
+        "pageUrl": "nbjsskjtspbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:8249558648993972954",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "员工宿舍申请流程",
+      "description": null,
+      "categoryId": "9121722976056346849",
+      "categoryPath": "云汉数科 / 综合管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic6083987330669757416/ygsssqDetailPage?templateId=8249558648993972954&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "8249558648993972954",
+        "appName": "dynamic6083987330669757416",
+        "pageUrl": "ygsssqDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:5502537197927559360",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "低值易耗品购置申请单",
+      "description": null,
+      "categoryId": "9121722976056346849",
+      "categoryPath": "云汉数科 / 综合管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic6083987330669757416/dzyhpgzsqdxqy?templateId=5502537197927559360&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "5502537197927559360",
+        "appName": "dynamic6083987330669757416",
+        "pageUrl": "dzyhpgzsqdxqy"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-6336593974842754361",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "外部讲师授课津贴审批流程",
+      "description": null,
+      "categoryId": "9121722976056346849",
+      "categoryPath": "云汉数科 / 综合管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic6083987330669757416/wbjsskDetailPage?templateId=-6336593974842754361&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-6336593974842754361",
+        "appName": "dynamic6083987330669757416",
+        "pageUrl": "wbjsskDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-3711326857046507038",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "员工电脑补助申请流程",
+      "description": null,
+      "categoryId": "9121722976056346849",
+      "categoryPath": "云汉数科 / 综合管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic6083987330669757416/ygdnbzsqDetailPage?templateId=-3711326857046507038&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-3711326857046507038",
+        "appName": "dynamic6083987330669757416",
+        "pageUrl": "ygdnbzsqDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-4907526979227379405",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "项目垫资会签表",
+      "description": null,
+      "categoryId": "-8507201148757018820",
+      "categoryPath": "云汉数科 / 财经管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic1356911143718765835/xmdzhqbDetailPage?templateId=-4907526979227379405&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-4907526979227379405",
+        "appName": "dynamic1356911143718765835",
+        "pageUrl": "xmdzhqbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:126775540435852484",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "补充协议前置审批表流程",
+      "description": null,
+      "categoryId": "-8507201148757018820",
+      "categoryPath": "云汉数科 / 财经管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic1356911143718765835/bcxyqzspbDetailPage?templateId=126775540435852484&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "126775540435852484",
+        "appName": "dynamic1356911143718765835",
+        "pageUrl": "bcxyqzspbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:6927331564686109091",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "一体化主数据运维申请表",
+      "description": null,
+      "categoryId": "-4303215289697530707",
+      "categoryPath": "云汉数科 / 人工智能中心",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic2344856100486333609/ythzsjywsqbDetailPage?templateId=6927331564686109091&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "6927331564686109091",
+        "appName": "dynamic2344856100486333609",
+        "pageUrl": "ythzsjywsqbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-2622795698697843529",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "IT项目总包合同评审表",
+      "description": null,
+      "categoryId": "-8507201148757018820",
+      "categoryPath": "云汉数科 / 财经管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic2324282922592521164/ITxmzbhtpsbDetailPage?templateId=-2622795698697843529&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-2622795698697843529",
+        "appName": "dynamic2324282922592521164",
+        "pageUrl": "ITxmzbhtpsbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-2516272055666395262",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "工时分摊调整审批",
+      "description": null,
+      "categoryId": "-8507201148757018820",
+      "categoryPath": "云汉数科 / 财经管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic2324282922592521164/gsftdzspDetailPage?templateId=-2516272055666395262&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-2516272055666395262",
+        "appName": "dynamic2324282922592521164",
+        "pageUrl": "gsftdzspDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-1831399241954870040",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "分供方合同评审",
+      "description": null,
+      "categoryId": "-8507201148757018820",
+      "categoryPath": "云汉数科 / 财经管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic2324282922592521164/fgfhtpsbDetailPage?templateId=-1831399241954870040&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-1831399241954870040",
+        "appName": "dynamic2324282922592521164",
+        "pageUrl": "fgfhtpsbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-7854871252046427268",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "其他经济类合同评审",
+      "description": null,
+      "categoryId": "-8507201148757018820",
+      "categoryPath": "云汉数科 / 财经管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic2324282922592521164/qtjjlhtpsbnew?templateId=-7854871252046427268&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-7854871252046427268",
+        "appName": "dynamic2324282922592521164",
+        "pageUrl": "qtjjlhtpsbnew"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-3587702808836875553",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "云汉数科办公用房申请表",
+      "description": null,
+      "categoryId": "9121722976056346849",
+      "categoryPath": "云汉数科 / 综合管理部",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic3545616636869627265/zjbjbgyfsqbDetailPage?templateId=-3587702808836875553&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-3587702808836875553",
+        "appName": "dynamic3545616636869627265",
+        "pageUrl": "zjbjbgyfsqbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:3448826685087738302",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "云汉数科发文流程",
+      "description": null,
+      "categoryId": "6604134751323524914",
+      "categoryPath": "其它",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/edoc335172694483814428/sendOriginalPage?templateId=3448826685087738302&_sub=%7B%22udcSubPage_9LUl%22%3A%22dynamic468730439084951631%2Fdy7172200160964070047presetDocFormPage%22%7D&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "3448826685087738302",
+        "appName": "edoc335172694483814428",
+        "pageUrl": "dyn7857892501914914701fawenbujuzuixinban"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:2633110679901796613",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "股权类化债审批流程",
+      "description": null,
+      "categoryId": "847716644279235287",
+      "categoryPath": "财务流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic8653991392952798366/gqlhzspb?templateId=2633110679901796613&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "2633110679901796613",
+        "appName": "dynamic8653991392952798366",
+        "pageUrl": "gqlhzspb"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:6451226110244110821",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "运营项目中标签约及实施方案备案流程",
+      "description": null,
+      "categoryId": "-6420972551127749763",
+      "categoryPath": "运营业务流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic2169993295476902064/yyxmzbqyjssfabab?templateId=6451226110244110821&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "6451226110244110821",
+        "appName": "dynamic2169993295476902064",
+        "pageUrl": "yyxmzbqyjssfabab"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-5820148065693400898",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "中建八局办公用房申请表",
+      "description": null,
+      "categoryId": "-6320543563083361924",
+      "categoryPath": "办公业务流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic7808146646430729257/zjbjbgyfsqbDetailPage?templateId=-5820148065693400898&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-5820148065693400898",
+        "appName": "dynamic7808146646430729257",
+        "pageUrl": "zjbjbgyfsqbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-8291739948400471863",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "会议申请审批流程",
+      "description": null,
+      "categoryId": "6604134751323524914",
+      "categoryPath": "其它",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/billarchive1957033645480561621/roomApplyAndApprovel?templateId=-8291739948400471863&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&openWay=PAGE&modifyRole=SHENQINGRENXIUGAI&enableFlow=true&isEnableProcess=1&ApplyRoomFrom=CREATE&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-8291739948400471863",
+        "appName": "billarchive1957033645480561621",
+        "pageUrl": "dyn7289873405864977380roomApplyAndApprovext"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-525976139604684801",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "财务印章使用申请流程",
+      "description": null,
+      "categoryId": "847716644279235287",
+      "categoryPath": "财务流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic8882452935350046388/yzsysqbcwzjbxqy?templateId=-525976139604684801&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-525976139604684801",
+        "appName": "dynamic8882452935350046388",
+        "pageUrl": "yzsysqbcwzjbxqy"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-6902832707688418837",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "工程保函业务审批流程",
+      "description": null,
+      "categoryId": "847716644279235287",
+      "categoryPath": "财务流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic1606371426700250066/gcbhywspb?templateId=-6902832707688418837&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-6902832707688418837",
+        "appName": "dynamic1606371426700250066",
+        "pageUrl": "gcbhywspb"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:7576897974832919388",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "保险业务需求审批流程",
+      "description": null,
+      "categoryId": "847716644279235287",
+      "categoryPath": "财务流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic1606371426700250066/bxywxqsplcftb?templateId=7576897974832919388&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "7576897974832919388",
+        "appName": "dynamic1606371426700250066",
+        "pageUrl": "bxywxqsplcftb"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:141646541573738593",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "经营性投资项目公司相关事项会签流程",
+      "description": null,
+      "categoryId": "-1942130277615633720",
+      "categoryPath": "投资业务流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic1947660582328878787/jyxtzxmgsxgsxhqb?templateId=141646541573738593&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "141646541573738593",
+        "appName": "dynamic1947660582328878787",
+        "pageUrl": "jyxtzxmgsxgsxhqb"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:4839226856771124778",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "信息系统下线申请流程",
+      "description": null,
+      "categoryId": "4616209595830520532",
+      "categoryPath": "信息化流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic1947660582328878787/xxxtxxsqbDetailPage?templateId=4839226856771124778&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "4839226856771124778",
+        "appName": "dynamic1947660582328878787",
+        "pageUrl": "xxxtxxsqbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-3860311967973396702",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "实施许可令审批流程",
+      "description": null,
+      "categoryId": "-1942130277615633720",
+      "categoryPath": "投资业务流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic1947660582328878787/shishixukeling?templateId=-3860311967973396702&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-3860311967973396702",
+        "appName": "dynamic1947660582328878787",
+        "pageUrl": "shishixukeling"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:9059159316584384539",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "授权申请流程（含字号授权）",
+      "description": null,
+      "categoryId": "7716675658655900673",
+      "categoryPath": "法律合规流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic4459625232080259641/sqsqbhzhsq?templateId=9059159316584384539&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "9059159316584384539",
+        "appName": "dynamic4459625232080259641",
+        "pageUrl": "sqsqbhzhsq"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-1050221054891322199",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "施工管理与经济责任书评审流程",
+      "description": null,
+      "categoryId": "7716675658655900673",
+      "categoryPath": "法律合规流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic4459625232080259641/sgglyjjzrspsbhjahdpsb?templateId=-1050221054891322199&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-1050221054891322199",
+        "appName": "dynamic4459625232080259641",
+        "pageUrl": "sgglyjjzrspsbhjahdpsb"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:2213136216643743677",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "积案核定审批流程",
+      "description": null,
+      "categoryId": "7716675658655900673",
+      "categoryPath": "法律合规流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic4459625232080259641/jianhedingshenpibiao?templateId=2213136216643743677&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "2213136216643743677",
+        "appName": "dynamic4459625232080259641",
+        "pageUrl": "jianhedingshenpibiao"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-7488444454610939407",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "项目应急储备金使用申请流程",
+      "description": null,
+      "categoryId": "847716644279235287",
+      "categoryPath": "财务流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic9012821134968769247/xmyjcbjsysqb?templateId=-7488444454610939407&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-7488444454610939407",
+        "appName": "dynamic9012821134968769247",
+        "pageUrl": "xmyjcbjsysqb"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-8916029316984160106",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "固定(无形)资产购置(处置)申请流程",
+      "description": null,
+      "categoryId": "847716644279235287",
+      "categoryPath": "财务流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic9012821134968769247/gdzcgzsq?templateId=-8916029316984160106&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-8916029316984160106",
+        "appName": "dynamic9012821134968769247",
+        "pageUrl": "gdzcgzsq"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-72126725768019225",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "额度周转转让申请流程",
+      "description": null,
+      "categoryId": "847716644279235287",
+      "categoryPath": "财务流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic9012821134968769247/edzzzrsqb?templateId=-72126725768019225&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-72126725768019225",
+        "appName": "dynamic9012821134968769247",
+        "pageUrl": "edzzzrsqb"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-959933936121653113",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "数据集成申请流程",
+      "description": null,
+      "categoryId": "4616209595830520532",
+      "categoryPath": "信息化流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic2560722229952531880/xxxtjcshenqingbiao?templateId=-959933936121653113&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-959933936121653113",
+        "appName": "dynamic2560722229952531880",
+        "pageUrl": "xxxtjcshenqingbiao"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:602527113694461713",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "办公平台需求申请流程",
+      "description": null,
+      "categoryId": "4616209595830520532",
+      "categoryPath": "信息化流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic2560722229952531880/jzbbgptxzgnsqb?templateId=602527113694461713&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "602527113694461713",
+        "appName": "dynamic2560722229952531880",
+        "pageUrl": "jzbbgptxzgnsqb"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:1773474222950404706",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "新产品体系商业秘密保护区启用申请流程",
+      "description": null,
+      "categoryId": "4548971263435093534",
+      "categoryPath": "科创业务流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic3889264311871950847/xcptxsymmbhqqysqb?templateId=1773474222950404706&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "1773474222950404706",
+        "appName": "dynamic3889264311871950847",
+        "pageUrl": "xcptxsymmbhqqysqb"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-1399601164591609285",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "授权决策运营项目立项评审流程",
+      "description": null,
+      "categoryId": "-6420972551127749763",
+      "categoryPath": "运营业务流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic3778935727149303694/sqjcyyxmlx?templateId=-1399601164591609285&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-1399601164591609285",
+        "appName": "dynamic3778935727149303694",
+        "pageUrl": "sqjcyyxmlx"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-5051058734889971791",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "运营项目备案流程",
+      "description": null,
+      "categoryId": "-6420972551127749763",
+      "categoryPath": "运营业务流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic3778935727149303694/yyxmlxspb?templateId=-5051058734889971791&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-5051058734889971791",
+        "appName": "dynamic3778935727149303694",
+        "pageUrl": "yyxmlxspb"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:870922087045955209",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "授权决策运营项目可研评审流程",
+      "description": null,
+      "categoryId": "-6420972551127749763",
+      "categoryPath": "运营业务流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic3778935727149303694/yyxmlxspbcopy?templateId=870922087045955209&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "870922087045955209",
+        "appName": "dynamic3778935727149303694",
+        "pageUrl": "yyxmlxspbcopy"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-desktop:-295569906504778310",
+      "system": "oa-desktop",
+      "kind": "bpm-template",
+      "name": "自主决策运营项目评审流程",
+      "description": null,
+      "categoryId": "-6420972551127749763",
+      "categoryPath": "运营业务流程",
+      "icon": null,
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main/portal/dynamic3778935727149303694/yyxmtbspbDetailPage?templateId=-295569906504778310&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268&pageOpenMode=create"
+      },
+      "tags": {
+        "templateId": "-295569906504778310",
+        "appName": "dynamic3778935727149303694",
+        "pageUrl": "yyxmtbspbDetailPage"
+      },
+      "source": "oa-api-capture/api-inventory.json#coverage + raw-capture.json#templateCategoryList"
+    },
+    {
+      "id": "oa-mobile:-8139924187288435301",
+      "system": "oa-mobile",
+      "kind": "quick-process",
+      "name": "请假流程",
+      "description": null,
+      "categoryId": "oa-mobile:shortcut",
+      "categoryPath": "快捷流程",
+      "icon": "LinedHouse",
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main-mobile/child-frame/kjlcyy6974925013506605732-mobile/qjsqDetailPage?templateId=-8139924187288435301&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268"
+      },
+      "tags": {
+        "templateId": "-8139924187288435301",
+        "guid": "4834281407261069195",
+        "appName": "kjlcyy6974925013506605732",
+        "pageUrl": "qjsqDetailPage"
+      },
+      "source": "mobile-quick-capture/quick-processes.json"
+    },
+    {
+      "id": "oa-mobile:8442004588174768031",
+      "system": "oa-mobile",
+      "kind": "quick-process",
+      "name": "外出申请",
+      "description": null,
+      "categoryId": "oa-mobile:shortcut",
+      "categoryPath": "快捷流程",
+      "icon": "FilledTravel",
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main-mobile/child-frame/kjlcyy6974925013506605732-mobile/wcsqDetailPage?templateId=8442004588174768031&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268"
+      },
+      "tags": {
+        "templateId": "8442004588174768031",
+        "guid": "-8789859857501499461",
+        "appName": "kjlcyy6974925013506605732",
+        "pageUrl": "wcsqDetailPage"
+      },
+      "source": "mobile-quick-capture/quick-processes.json"
+    },
+    {
+      "id": "oa-mobile:2443733814731836398",
+      "system": "oa-mobile",
+      "kind": "quick-process",
+      "name": "部门函件申请",
+      "description": null,
+      "categoryId": "oa-mobile:shortcut",
+      "categoryPath": "快捷流程",
+      "icon": "FilledQuickLaunch",
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main-mobile/child-frame/kjlcyy6974925013506605732-mobile/bmhjsqDetailPage?templateId=2443733814731836398&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268"
+      },
+      "tags": {
+        "templateId": "2443733814731836398",
+        "guid": "3121936519035503110",
+        "appName": "kjlcyy6974925013506605732",
+        "pageUrl": "bmhjsqDetailPage"
+      },
+      "source": "mobile-quick-capture/quick-processes.json"
+    },
+    {
+      "id": "oa-mobile:8155262001883105620",
+      "system": "oa-mobile",
+      "kind": "quick-process",
+      "name": "部门印章申请",
+      "description": null,
+      "categoryId": "oa-mobile:shortcut",
+      "categoryPath": "快捷流程",
+      "icon": "LinedDocumentManagement",
+      "open": {
+        "url": "https://dp.cscec8b.com.cn:28444/main-mobile/child-frame/kjlcyy6974925013506605732-mobile/yinzhangliucheng5?templateId=8155262001883105620&_layoutPage=pageFrameshenpiwaikuangsec&_layoutApp=dynamic8929110951928942268"
+      },
+      "tags": {
+        "templateId": "8155262001883105620",
+        "guid": "-4682994522345681714",
+        "appName": "kjlcyy6974925013506605732",
+        "pageUrl": "yinzhangliucheng5"
+      },
+      "source": "mobile-quick-capture/quick-processes.json"
+    },
+    {
+      "id": "dosm:a3eef117e59e45ff8e4e2ac88a870ee6:6d11d6966de44279b91abc749357fea3",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "（局）机房上下架申请流程",
+      "description": "机房设备上下架的申请及执行服务",
+      "categoryId": "a3eef117e59e45ff8e4e2ac88a870ee6",
+      "categoryPath": "局总部流程 / 机房管理",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=6d11d6966de44279b91abc749357fea3&showType=create&catalogId=a3eef117e59e45ff8e4e2ac88a870ee6&testFlag=0"
+      },
+      "tags": {
+        "processId": "6d11d6966de44279b91abc749357fea3",
+        "processDefId": "ktixqhvn:42:b4884b6c-3f84-11f1-80a2-0cda411da1ba",
+        "catalogId": "a3eef117e59e45ff8e4e2ac88a870ee6",
+        "formId": "d9a03a5a70264efbbaffe4a1c2a2fd88",
+        "fieldCount": 25
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:a3eef117e59e45ff8e4e2ac88a870ee6:3fd0c31975df41ba802e58fe32cea10b",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "机房硬件进出审批流程",
+      "description": "机房硬件进出审批",
+      "categoryId": "a3eef117e59e45ff8e4e2ac88a870ee6",
+      "categoryPath": "局总部流程 / 机房管理",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=3fd0c31975df41ba802e58fe32cea10b&showType=create&catalogId=a3eef117e59e45ff8e4e2ac88a870ee6&testFlag=0"
+      },
+      "tags": {
+        "processId": "3fd0c31975df41ba802e58fe32cea10b",
+        "processDefId": "wfnonron:4:cccd3f42-cdaf-11f1-9807-0cda411ddb29",
+        "catalogId": "a3eef117e59e45ff8e4e2ac88a870ee6",
+        "formId": "0166a44a4cf54bad86c014246b63a197",
+        "fieldCount": 13
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:11eecaae2b8b496b8887d069d28415a3:70696ec5e5344987b5ebc0bab47494aa",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "系统上线前漏扫/渗透测试申请服务",
+      "description": "适用于局总部及局属各相关单位系统上线前安全测试申请",
+      "categoryId": "11eecaae2b8b496b8887d069d28415a3",
+      "categoryPath": "局总部流程 / 服务申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=70696ec5e5344987b5ebc0bab47494aa&showType=create&catalogId=11eecaae2b8b496b8887d069d28415a3&testFlag=0"
+      },
+      "tags": {
+        "processId": "70696ec5e5344987b5ebc0bab47494aa",
+        "processDefId": "jjmxkxbg:24:f42fdde2-37d7-11f1-80a2-0cda411da1ba",
+        "catalogId": "11eecaae2b8b496b8887d069d28415a3",
+        "formId": "e8bf524ed26d43a2a045a8f058671020",
+        "fieldCount": 22
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:b53297fcb2284e7db17c3e84573d9e34:d47a72150ba54bf39ae4e44a74711fbe",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "VPN申请服务",
+      "description": "适用于局总部及局属各相关单位管理的VPN账号申请，以提供更好的服务质量和技术支持",
+      "categoryId": "b53297fcb2284e7db17c3e84573d9e34",
+      "categoryPath": "局总部流程 / 账号申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=d47a72150ba54bf39ae4e44a74711fbe&showType=create&catalogId=b53297fcb2284e7db17c3e84573d9e34&testFlag=0"
+      },
+      "tags": {
+        "processId": "d47a72150ba54bf39ae4e44a74711fbe",
+        "processDefId": "douetasy:58:55c9a2c2-5f31-11f1-a5a1-0cda411ddb29",
+        "catalogId": "b53297fcb2284e7db17c3e84573d9e34",
+        "formId": "d3b96f41aa744303b40925412bda6f62",
+        "fieldCount": 20
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:f382cd724075425a96ef7bbc24f4c4d9:0e30c58b65a847d684924bc9e9bac9b9",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "网络访问策略申请",
+      "description": null,
+      "categoryId": "f382cd724075425a96ef7bbc24f4c4d9",
+      "categoryPath": "局总部流程 / 权限申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=0e30c58b65a847d684924bc9e9bac9b9&showType=create&catalogId=f382cd724075425a96ef7bbc24f4c4d9&testFlag=0"
+      },
+      "tags": {
+        "processId": "0e30c58b65a847d684924bc9e9bac9b9",
+        "processDefId": "mqxpyuup:39:fe24f926-2339-11f1-be24-0cda411da1ba",
+        "catalogId": "f382cd724075425a96ef7bbc24f4c4d9",
+        "formId": "404c54844b90407fb1a9a5fd35c584c9",
+        "fieldCount": 18
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:809885629e70406487e6d99ea16e605e:e7f3aececa7848cd8d03c986af27d78e",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "IP地址（含端口）开放申请流程",
+      "description": "发起此流程使系统可以被从公网访问到",
+      "categoryId": "809885629e70406487e6d99ea16e605e",
+      "categoryPath": "局总部流程 / 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=e7f3aececa7848cd8d03c986af27d78e&showType=create&catalogId=809885629e70406487e6d99ea16e605e&testFlag=0"
+      },
+      "tags": {
+        "processId": "e7f3aececa7848cd8d03c986af27d78e",
+        "processDefId": "aygbnzfh:10:575852f1-7f60-11f1-a1cd-0cda411da1ba",
+        "catalogId": "809885629e70406487e6d99ea16e605e",
+        "formId": "277660d809504512a6eb739519ebef2c",
+        "fieldCount": 20
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:809885629e70406487e6d99ea16e605e:1f3c0c0ed2f24bef881f56b004f26e8e",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "互联网域名申请流程",
+      "description": "此流程仅用于公网上解析域名，确保系统可被公网以域名方式访问，在此之前请确保系统可被公网以IP形式访问。",
+      "categoryId": "809885629e70406487e6d99ea16e605e",
+      "categoryPath": "局总部流程 / 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=1f3c0c0ed2f24bef881f56b004f26e8e&showType=create&catalogId=809885629e70406487e6d99ea16e605e&testFlag=0"
+      },
+      "tags": {
+        "processId": "1f3c0c0ed2f24bef881f56b004f26e8e",
+        "processDefId": "eznkufek:23:8b8dd6a5-37db-11f1-a5a1-0cda411ddb29",
+        "catalogId": "809885629e70406487e6d99ea16e605e",
+        "formId": "74823912b5c44ce78b414dcbd0af496c",
+        "fieldCount": 20
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:8925a258f46b4144923c543f43f22924:809fc24c5d384ccbb1d31169ac0376b8",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "回溯改进流程",
+      "description": "规范和指导重大事故发生后，优化事故回溯的的输入、输出，确保事故回溯工作有效开展。",
+      "categoryId": "8925a258f46b4144923c543f43f22924",
+      "categoryPath": "云汉内部流程 / IT运营流程",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=809fc24c5d384ccbb1d31169ac0376b8&showType=create&catalogId=8925a258f46b4144923c543f43f22924&testFlag=0"
+      },
+      "tags": {
+        "processId": "809fc24c5d384ccbb1d31169ac0376b8",
+        "processDefId": "eyzdqhoa:26:5df528ab-0ec1-11f0-ae42-0cda411da1ba",
+        "catalogId": "8925a258f46b4144923c543f43f22924",
+        "formId": "61ff0511f6d84c5683220a5ca3a220b4",
+        "fieldCount": 15
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:8925a258f46b4144923c543f43f22924:213937907f934d67a561736020d6cd53",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "事件管理流程",
+      "description": "尽快恢复被中断或受到影响的业务，将对业务的负面影响降至最低，使得运维服务能保持尽可能高的质量与可用性级别。",
+      "categoryId": "8925a258f46b4144923c543f43f22924",
+      "categoryPath": "云汉内部流程 / IT运营流程",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=213937907f934d67a561736020d6cd53&showType=create&catalogId=8925a258f46b4144923c543f43f22924&testFlag=0"
+      },
+      "tags": {
+        "processId": "213937907f934d67a561736020d6cd53",
+        "processDefId": "kkwjxzvk:184:bc493ac1-9840-11f0-b563-0cda411da1ba",
+        "catalogId": "8925a258f46b4144923c543f43f22924",
+        "formId": "c33c70e385694b4d8a71ec52c078b992",
+        "fieldCount": 60
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:8925a258f46b4144923c543f43f22924:0ee81cc7a4854ee4b30e9f152cf479aa",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "容量管理流程",
+      "description": "负责确保IT服务和IT基础架构的能力能够以经济有效和及时的方式达到约定的容量需求的流程",
+      "categoryId": "8925a258f46b4144923c543f43f22924",
+      "categoryPath": "云汉内部流程 / IT运营流程",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=0ee81cc7a4854ee4b30e9f152cf479aa&showType=create&catalogId=8925a258f46b4144923c543f43f22924&testFlag=0"
+      },
+      "tags": {
+        "processId": "0ee81cc7a4854ee4b30e9f152cf479aa",
+        "processDefId": "pwpiymdd:17:2e96d33a-f024-11ef-800b-0cda411ddb29",
+        "catalogId": "8925a258f46b4144923c543f43f22924",
+        "formId": "30a4760057994b70900633a0d7234966",
+        "fieldCount": 17
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:8925a258f46b4144923c543f43f22924:a10c3e6b46a344b0a733b2b69befb268",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "问题管理流程",
+      "description": "防止或减少事件重复发生，从而降低对业务的不利影响",
+      "categoryId": "8925a258f46b4144923c543f43f22924",
+      "categoryPath": "云汉内部流程 / IT运营流程",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=a10c3e6b46a344b0a733b2b69befb268&showType=create&catalogId=8925a258f46b4144923c543f43f22924&testFlag=0"
+      },
+      "tags": {
+        "processId": "a10c3e6b46a344b0a733b2b69befb268",
+        "processDefId": "xnaaagle:41:d0e2cbee-0ebc-11f0-ae42-0cda411da1ba",
+        "catalogId": "8925a258f46b4144923c543f43f22924",
+        "formId": "a7386afae1b74cce824e174b50bdc354",
+        "fieldCount": 32
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:32a28d452a764ea6bd02edaf3f88853a:a30b29576e2d48a79a932a796eeec8a7",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "生产环境服务器/数据库操作权限申请",
+      "description": "申请堡垒机可用权限",
+      "categoryId": "32a28d452a764ea6bd02edaf3f88853a",
+      "categoryPath": "云汉内部流程 / IT 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=a30b29576e2d48a79a932a796eeec8a7&showType=create&catalogId=32a28d452a764ea6bd02edaf3f88853a&testFlag=0"
+      },
+      "tags": {
+        "processId": "a30b29576e2d48a79a932a796eeec8a7",
+        "processDefId": "xnuwjorj:45:d7d1d6b3-8fb2-11f1-9807-0cda411ddb29",
+        "catalogId": "32a28d452a764ea6bd02edaf3f88853a",
+        "formId": "6c8a83eacb7a414db7e7368b5a54f7c8",
+        "fieldCount": 24
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:32a28d452a764ea6bd02edaf3f88853a:68c42b6a0f704104a2401ed24f04e8ad",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "云桌面申请服务",
+      "description": "适用于局总部及局属各相关单位管理的云桌面账号申请，以提供更好的服务质量和技术支持",
+      "categoryId": "32a28d452a764ea6bd02edaf3f88853a",
+      "categoryPath": "云汉内部流程 / IT 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=68c42b6a0f704104a2401ed24f04e8ad&showType=create&catalogId=32a28d452a764ea6bd02edaf3f88853a&testFlag=0"
+      },
+      "tags": {
+        "processId": "68c42b6a0f704104a2401ed24f04e8ad",
+        "processDefId": "mrphntrb:62:dd936272-b0ec-11f1-9807-0cda411ddb29",
+        "catalogId": "32a28d452a764ea6bd02edaf3f88853a",
+        "formId": "f33703c1a44f4d0fadc6bb32924e6f27",
+        "fieldCount": 17
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:32a28d452a764ea6bd02edaf3f88853a:b2700b91b779477da8a0fdc155f0c1a4",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "堡垒机账号与权限申请服务",
+      "description": "适用于局总部及局属各相关单位进行堡垒机账号的申请，有效地管理和控制服务器���远程访问权限，保障系统的安全和稳定运行。",
+      "categoryId": "32a28d452a764ea6bd02edaf3f88853a",
+      "categoryPath": "云汉内部流程 / IT 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=b2700b91b779477da8a0fdc155f0c1a4&showType=create&catalogId=32a28d452a764ea6bd02edaf3f88853a&testFlag=0"
+      },
+      "tags": {
+        "processId": "b2700b91b779477da8a0fdc155f0c1a4",
+        "processDefId": "ppmphpda:70:93c1e3c2-aa7c-11f1-9807-0cda411ddb29",
+        "catalogId": "32a28d452a764ea6bd02edaf3f88853a",
+        "formId": "46b576fd9c0e49d5817a8b30b007fcc1",
+        "fieldCount": 25
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:32a28d452a764ea6bd02edaf3f88853a:b3781b5bda1c484988a93ba652285f17",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "IT资源申请与扩容服务",
+      "description": "申请不同规格的服务器（物理机/虚拟机）和容器资源或对资源的的扩容申请",
+      "categoryId": "32a28d452a764ea6bd02edaf3f88853a",
+      "categoryPath": "云汉内部流程 / IT 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=b3781b5bda1c484988a93ba652285f17&showType=create&catalogId=32a28d452a764ea6bd02edaf3f88853a&testFlag=0"
+      },
+      "tags": {
+        "processId": "b3781b5bda1c484988a93ba652285f17",
+        "processDefId": "csctoiyh:137:daaaaed5-e7e2-11f1-a1cd-0cda411da1ba",
+        "catalogId": "32a28d452a764ea6bd02edaf3f88853a",
+        "formId": "59e5626784674e619bab208e35ead503",
+        "fieldCount": 46
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:32a28d452a764ea6bd02edaf3f88853a:c30565e5585143acb445548b4802f075",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "IT资源申请与扩容服务（局统建系统）",
+      "description": "申请不同规格的服务器（物理机/虚拟机）和容器资源或对资源的的扩容申请",
+      "categoryId": "32a28d452a764ea6bd02edaf3f88853a",
+      "categoryPath": "云汉内部流程 / IT 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=c30565e5585143acb445548b4802f075&showType=create&catalogId=32a28d452a764ea6bd02edaf3f88853a&testFlag=0"
+      },
+      "tags": {
+        "processId": "c30565e5585143acb445548b4802f075",
+        "processDefId": "gttlqlqy:229:477c2785-e7e2-11f1-a1cd-0cda411da1ba",
+        "catalogId": "32a28d452a764ea6bd02edaf3f88853a",
+        "formId": "4ced883a53c14aadbdbc93558f28a326",
+        "fieldCount": 53
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:32a28d452a764ea6bd02edaf3f88853a:39ffbe5a26b447d48bc79b7298cf6925",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "IAM对接申请服务",
+      "description": "适用于局总部及局属各相关单位管理的IAM对接，以提供更好的服务质量和技术支持",
+      "categoryId": "32a28d452a764ea6bd02edaf3f88853a",
+      "categoryPath": "云汉内部流程 / IT 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=39ffbe5a26b447d48bc79b7298cf6925&showType=create&catalogId=32a28d452a764ea6bd02edaf3f88853a&testFlag=0"
+      },
+      "tags": {
+        "processId": "39ffbe5a26b447d48bc79b7298cf6925",
+        "processDefId": "mjcvjqvj:20:29cfbfa1-b002-11f1-9807-0cda411ddb29",
+        "catalogId": "32a28d452a764ea6bd02edaf3f88853a",
+        "formId": "44b337df2a144fc4add5507fb383ac9d",
+        "fieldCount": 19
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:32a28d452a764ea6bd02edaf3f88853a:cd43702b70af470f9c66aeab53ba7fab",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": " 八局云智业务系统服务请求",
+      "description": "二级单位申请八局云智知识库使用权限",
+      "categoryId": "32a28d452a764ea6bd02edaf3f88853a",
+      "categoryPath": "云汉内部流程 / IT 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=cd43702b70af470f9c66aeab53ba7fab&showType=create&catalogId=32a28d452a764ea6bd02edaf3f88853a&testFlag=0"
+      },
+      "tags": {
+        "processId": "cd43702b70af470f9c66aeab53ba7fab",
+        "processDefId": "exputurm:28:caf11756-37d7-11f1-a5a1-0cda411ddb29",
+        "catalogId": "32a28d452a764ea6bd02edaf3f88853a",
+        "formId": "48e1dbaeb0494adab673072a603c7dea",
+        "fieldCount": 24
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:32a28d452a764ea6bd02edaf3f88853a:63173a8cd22e423ea48bdd7ea53d2aa5",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "业务系统登记申请流程",
+      "description": "适用于各相关业务系统接登记和修改cmdb的申请",
+      "categoryId": "32a28d452a764ea6bd02edaf3f88853a",
+      "categoryPath": "云汉内部流程 / IT 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=63173a8cd22e423ea48bdd7ea53d2aa5&showType=create&catalogId=32a28d452a764ea6bd02edaf3f88853a&testFlag=0"
+      },
+      "tags": {
+        "processId": "63173a8cd22e423ea48bdd7ea53d2aa5",
+        "processDefId": "hbrqudbl:88:4b7b3f98-adaa-11f1-9807-0cda411ddb29",
+        "catalogId": "32a28d452a764ea6bd02edaf3f88853a",
+        "formId": "96c650799fb24cf0a5a2f5fab8ab76e5",
+        "fieldCount": 16
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:32a28d452a764ea6bd02edaf3f88853a:d47a72150ba54bf39ae4e44a74711fbe",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "VPN申请服务",
+      "description": "适用于局总部及局属各相关单位管理的VPN账号申请，以提供更好的服务质量和技术支持",
+      "categoryId": "32a28d452a764ea6bd02edaf3f88853a",
+      "categoryPath": "云汉内部流程 / IT 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=d47a72150ba54bf39ae4e44a74711fbe&showType=create&catalogId=32a28d452a764ea6bd02edaf3f88853a&testFlag=0"
+      },
+      "tags": {
+        "processId": "d47a72150ba54bf39ae4e44a74711fbe",
+        "processDefId": "douetasy:58:55c9a2c2-5f31-11f1-a5a1-0cda411ddb29",
+        "catalogId": "32a28d452a764ea6bd02edaf3f88853a",
+        "formId": "d3b96f41aa744303b40925412bda6f62",
+        "fieldCount": 20
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:32a28d452a764ea6bd02edaf3f88853a:892a6b6123ac4598a2c31f1a024ea82d",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "公司邮箱申请服务（云汉）",
+      "description": "申请电子邮件地址的服务\n",
+      "categoryId": "32a28d452a764ea6bd02edaf3f88853a",
+      "categoryPath": "云汉内部流程 / IT 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=892a6b6123ac4598a2c31f1a024ea82d&showType=create&catalogId=32a28d452a764ea6bd02edaf3f88853a&testFlag=0"
+      },
+      "tags": {
+        "processId": "892a6b6123ac4598a2c31f1a024ea82d",
+        "processDefId": "bjrtaxxc:11:d57ab8c9-5d5c-11f1-80a2-0cda411da1ba",
+        "catalogId": "32a28d452a764ea6bd02edaf3f88853a",
+        "formId": "d991f37c893641f888749e7b4314b631",
+        "fieldCount": 17
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:32a28d452a764ea6bd02edaf3f88853a:43474e02c492493d8602c5343e0d0c3f",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "系统上线前漏扫/渗透测试申请服务（云汉内部）",
+      "description": "适用于云汉各相关单位系统上线前安全测试申请",
+      "categoryId": "32a28d452a764ea6bd02edaf3f88853a",
+      "categoryPath": "云汉内部流程 / IT 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=43474e02c492493d8602c5343e0d0c3f&showType=create&catalogId=32a28d452a764ea6bd02edaf3f88853a&testFlag=0"
+      },
+      "tags": {
+        "processId": "43474e02c492493d8602c5343e0d0c3f",
+        "processDefId": "urfzxujj:4:8c28f879-8faf-11f1-9807-0cda411ddb29",
+        "catalogId": "32a28d452a764ea6bd02edaf3f88853a",
+        "formId": "ac37f7d9927e41699830eb710c2f250f",
+        "fieldCount": 22
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:32a28d452a764ea6bd02edaf3f88853a:3324e7dafd5142ec9b1121cd0807a6a9",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "IP地址（含端口）开放申请流程（云汉内部）",
+      "description": "发起此流程以是的系统可以被从公网访问到",
+      "categoryId": "32a28d452a764ea6bd02edaf3f88853a",
+      "categoryPath": "云汉内部流程 / IT 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=3324e7dafd5142ec9b1121cd0807a6a9&showType=create&catalogId=32a28d452a764ea6bd02edaf3f88853a&testFlag=0"
+      },
+      "tags": {
+        "processId": "3324e7dafd5142ec9b1121cd0807a6a9",
+        "processDefId": "bpanczmp:3:c8402715-aa7c-11f1-9807-0cda411ddb29",
+        "catalogId": "32a28d452a764ea6bd02edaf3f88853a",
+        "formId": "a460299f5cae4cedb609f45f541d91ae",
+        "fieldCount": 20
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:d024c8503927435584447abd3b53ebca:9779004c87d64c68bc51f7448789e283",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "应用转运维移交申请表",
+      "description": "规范信息化项目建设交付过程及运维移交过程，保障建设交付及运维移交过程中系统稳定运行，保障建设交付及运维移交各阶段工作有效衔接，相关方明确自身工作职责。",
+      "categoryId": "d024c8503927435584447abd3b53ebca",
+      "categoryPath": "云汉内部流程 / IT 管理流程",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=9779004c87d64c68bc51f7448789e283&showType=create&catalogId=d024c8503927435584447abd3b53ebca&testFlag=0"
+      },
+      "tags": {
+        "processId": "9779004c87d64c68bc51f7448789e283",
+        "processDefId": "ybvzfsap:29:b6c60819-233b-11f1-be24-0cda411da1ba",
+        "catalogId": "d024c8503927435584447abd3b53ebca",
+        "formId": "2727575b730846ed8db3947febc9e864",
+        "fieldCount": 25
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:d024c8503927435584447abd3b53ebca:e88d22fc5b934e8090bb20d5584d4333",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "应用下线申请",
+      "description": "应用下线申请，确保系统的安全下线并最小化对业务和用户的影响。",
+      "categoryId": "d024c8503927435584447abd3b53ebca",
+      "categoryPath": "云汉内部流程 / IT 管理流程",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=e88d22fc5b934e8090bb20d5584d4333&showType=create&catalogId=d024c8503927435584447abd3b53ebca&testFlag=0"
+      },
+      "tags": {
+        "processId": "e88d22fc5b934e8090bb20d5584d4333",
+        "processDefId": "ottnqrhc:68:0ebb2c02-aa7c-11f1-a1cd-0cda411da1ba",
+        "catalogId": "d024c8503927435584447abd3b53ebca",
+        "formId": "effd9d1b8f604dea8b3c745407a682a8",
+        "fieldCount": 34
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:d024c8503927435584447abd3b53ebca:9da14718f09046508c58751c44f27ebd",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": " 监控报警处理流程",
+      "description": "适用于系统报警，能及时有效的处理告警，保证系统的正常运行",
+      "categoryId": "d024c8503927435584447abd3b53ebca",
+      "categoryPath": "云汉内部流程 / IT 管理流程",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=9da14718f09046508c58751c44f27ebd&showType=create&catalogId=d024c8503927435584447abd3b53ebca&testFlag=0"
+      },
+      "tags": {
+        "processId": "9da14718f09046508c58751c44f27ebd",
+        "processDefId": "dfdcxugm:38:b8cc6713-f255-11ef-ae42-0cda411da1ba",
+        "catalogId": "d024c8503927435584447abd3b53ebca",
+        "formId": "1bfcff860b3b4505bdbde4cde1700868",
+        "fieldCount": 23
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:d024c8503927435584447abd3b53ebca:3f9806b715094d7d84bf61ef46bd8aac",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "智能运维平台接入申请流程",
+      "description": "适用于各相关单位管理的业务系统接入智能运维平台申请",
+      "categoryId": "d024c8503927435584447abd3b53ebca",
+      "categoryPath": "云汉内部流程 / IT 管理流程",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=3f9806b715094d7d84bf61ef46bd8aac&showType=create&catalogId=d024c8503927435584447abd3b53ebca&testFlag=0"
+      },
+      "tags": {
+        "processId": "3f9806b715094d7d84bf61ef46bd8aac",
+        "processDefId": "gibbmyjw:67:6b107fd0-8fb2-11f1-9807-0cda411ddb29",
+        "catalogId": "d024c8503927435584447abd3b53ebca",
+        "formId": "a50dd9ba71a44cae8eff608be4160ed9",
+        "fieldCount": 23
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:d024c8503927435584447abd3b53ebca:6b8a18ce05954859b5a8c9041d510830",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "监控告警阈值/白名单调整申请",
+      "description": "1、申请人首先提交完整的申请信息；2、该申请将由所属项目的项目经理进行初步审批；3、通过项目经理审批后，流程将转至运维中心，运维监控岗初审，架构师进行审核；4、阈值调整由运维中心经理审批，白名单由运维中心经理审核、分管领导审批；5、待所有审批步骤均完成后，由监控运维岗实施调整；7、申请人确认调整无误后，结束流程。​​",
+      "categoryId": "d024c8503927435584447abd3b53ebca",
+      "categoryPath": "云汉内部流程 / IT 管理流程",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=6b8a18ce05954859b5a8c9041d510830&showType=create&catalogId=d024c8503927435584447abd3b53ebca&testFlag=0"
+      },
+      "tags": {
+        "processId": "6b8a18ce05954859b5a8c9041d510830",
+        "processDefId": "lpwhospe:39:636f1ca8-8fb3-11f1-9807-0cda411ddb29",
+        "catalogId": "d024c8503927435584447abd3b53ebca",
+        "formId": "e401a16d9cac45c3af76c4650420dc3a",
+        "fieldCount": 25
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:d024c8503927435584447abd3b53ebca:94fb2e5a90fb47b79ef3def9e79f47aa",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "数据备份恢复申请服务",
+      "description": "适用于各相关单位管理的业务系统借助备份平台进行数据恢复申请",
+      "categoryId": "d024c8503927435584447abd3b53ebca",
+      "categoryPath": "云汉内部流程 / IT 管理流程",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=94fb2e5a90fb47b79ef3def9e79f47aa&showType=create&catalogId=d024c8503927435584447abd3b53ebca&testFlag=0"
+      },
+      "tags": {
+        "processId": "94fb2e5a90fb47b79ef3def9e79f47aa",
+        "processDefId": "tiipcnja:26:ba962dc4-a5d4-11f1-9807-0cda411ddb29",
+        "catalogId": "d024c8503927435584447abd3b53ebca",
+        "formId": "a8c0ec12e8e74a6c86018448cad5e860",
+        "fieldCount": 31
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:d024c8503927435584447abd3b53ebca:0feccf50d3b84128a93b1cb352737784",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "灾备恢复演练申请服务",
+      "description": "适用于各相关单位管理的业务系统进行灾备恢复演练申请",
+      "categoryId": "d024c8503927435584447abd3b53ebca",
+      "categoryPath": "云汉内部流程 / IT 管理流程",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=0feccf50d3b84128a93b1cb352737784&showType=create&catalogId=d024c8503927435584447abd3b53ebca&testFlag=0"
+      },
+      "tags": {
+        "processId": "0feccf50d3b84128a93b1cb352737784",
+        "processDefId": "psjqrkna:8:368d4e5e-aa7d-11f1-a1cd-0cda411da1ba",
+        "catalogId": "d024c8503927435584447abd3b53ebca",
+        "formId": "0c7aa394498d4fbab95458fbfd691994",
+        "fieldCount": 24
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:a8a9c1dd28844e82b7d8885739a25f37:dc6860f0457349b59dac1e4b431eb23d",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "系统试运行上线申请",
+      "description": "对新增的服务、重大版本迭代、紧急上线项目进行规范化管理。确保上线业务系统满足安全可信、稳定性、可靠性、可用性、可维护性、资料完整度等要求。",
+      "categoryId": "a8a9c1dd28844e82b7d8885739a25f37",
+      "categoryPath": "云汉内部流程 / 业务系统管理",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=dc6860f0457349b59dac1e4b431eb23d&showType=create&catalogId=a8a9c1dd28844e82b7d8885739a25f37&testFlag=0"
+      },
+      "tags": {
+        "processId": "dc6860f0457349b59dac1e4b431eb23d",
+        "processDefId": "tcummdlx:51:b995af43-aa7b-11f1-9807-0cda411ddb29",
+        "catalogId": "a8a9c1dd28844e82b7d8885739a25f37",
+        "formId": "43aed2337ac84e91938b26bdc1e638e8",
+        "fieldCount": 27
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:a8a9c1dd28844e82b7d8885739a25f37:e88d22fc5b934e8090bb20d5584d4333",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "应用下线申请",
+      "description": "应用下线申请，确保系统的安全下线并最小化对业务和用户的影响。",
+      "categoryId": "a8a9c1dd28844e82b7d8885739a25f37",
+      "categoryPath": "云汉内部流程 / 业务系统管理",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=e88d22fc5b934e8090bb20d5584d4333&showType=create&catalogId=a8a9c1dd28844e82b7d8885739a25f37&testFlag=0"
+      },
+      "tags": {
+        "processId": "e88d22fc5b934e8090bb20d5584d4333",
+        "processDefId": "ottnqrhc:68:0ebb2c02-aa7c-11f1-a1cd-0cda411da1ba",
+        "catalogId": "a8a9c1dd28844e82b7d8885739a25f37",
+        "formId": "effd9d1b8f604dea8b3c745407a682a8",
+        "fieldCount": 34
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:a8a9c1dd28844e82b7d8885739a25f37:63173a8cd22e423ea48bdd7ea53d2aa5",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "业务系统登记申请流程",
+      "description": "适用于各相关业务系统接登记和修改cmdb的申请",
+      "categoryId": "a8a9c1dd28844e82b7d8885739a25f37",
+      "categoryPath": "云汉内部流程 / 业务系统管理",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=63173a8cd22e423ea48bdd7ea53d2aa5&showType=create&catalogId=a8a9c1dd28844e82b7d8885739a25f37&testFlag=0"
+      },
+      "tags": {
+        "processId": "63173a8cd22e423ea48bdd7ea53d2aa5",
+        "processDefId": "hbrqudbl:88:4b7b3f98-adaa-11f1-9807-0cda411ddb29",
+        "catalogId": "a8a9c1dd28844e82b7d8885739a25f37",
+        "formId": "96c650799fb24cf0a5a2f5fab8ab76e5",
+        "fieldCount": 16
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:a8a9c1dd28844e82b7d8885739a25f37:6b8a18ce05954859b5a8c9041d510830",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "监控告警阈值/白名单调整申请",
+      "description": "1、申请人首先提交完整的申请信息；2、该申请将由所属项目的项目经理进行初步审批；3、通过项目经理审批后，流程将转至运维中心，运维监控岗初审，架构师进行审核；4、阈值调整由运维中心经理审批，白名单由运维中心经理审核、分管领导审批；5、待所有审批步骤均完成后，由监控运维岗实施调整；7、申请人确认调整无误后，结束流程。​​",
+      "categoryId": "a8a9c1dd28844e82b7d8885739a25f37",
+      "categoryPath": "云汉内部流程 / 业务系统管理",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=6b8a18ce05954859b5a8c9041d510830&showType=create&catalogId=a8a9c1dd28844e82b7d8885739a25f37&testFlag=0"
+      },
+      "tags": {
+        "processId": "6b8a18ce05954859b5a8c9041d510830",
+        "processDefId": "lpwhospe:39:636f1ca8-8fb3-11f1-9807-0cda411ddb29",
+        "catalogId": "a8a9c1dd28844e82b7d8885739a25f37",
+        "formId": "e401a16d9cac45c3af76c4650420dc3a",
+        "fieldCount": 25
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:a8a9c1dd28844e82b7d8885739a25f37:4e77a05085f14c4c9b4cd4c0c991fd55",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "变更与发布管理流程",
+      "description": "确保变更经过授权、评估和测试，变更发布操作的风险及影响可控",
+      "categoryId": "a8a9c1dd28844e82b7d8885739a25f37",
+      "categoryPath": "云汉内部流程 / 业务系统管理",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=4e77a05085f14c4c9b4cd4c0c991fd55&showType=create&catalogId=a8a9c1dd28844e82b7d8885739a25f37&testFlag=0"
+      },
+      "tags": {
+        "processId": "4e77a05085f14c4c9b4cd4c0c991fd55",
+        "processDefId": "ayrfaehl:52:14d8eade-aa7d-11f1-9807-0cda411ddb29",
+        "catalogId": "a8a9c1dd28844e82b7d8885739a25f37",
+        "formId": "48e6a763e52f4ed2979416dcb49bde5a",
+        "fieldCount": 40
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:226af0ac134c4aebb7064d8f53a71090:3f9806b715094d7d84bf61ef46bd8aac",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "智能运维平台接入申请流程",
+      "description": "适用于各相关单位管理的业务系统接入智能运维平台申请",
+      "categoryId": "226af0ac134c4aebb7064d8f53a71090",
+      "categoryPath": "云汉内部流程 / 权限申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=3f9806b715094d7d84bf61ef46bd8aac&showType=create&catalogId=226af0ac134c4aebb7064d8f53a71090&testFlag=0"
+      },
+      "tags": {
+        "processId": "3f9806b715094d7d84bf61ef46bd8aac",
+        "processDefId": "gibbmyjw:67:6b107fd0-8fb2-11f1-9807-0cda411ddb29",
+        "catalogId": "226af0ac134c4aebb7064d8f53a71090",
+        "formId": "a50dd9ba71a44cae8eff608be4160ed9",
+        "fieldCount": 23
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:226af0ac134c4aebb7064d8f53a71090:0e30c58b65a847d684924bc9e9bac9b9",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "网络访问策略申请",
+      "description": null,
+      "categoryId": "226af0ac134c4aebb7064d8f53a71090",
+      "categoryPath": "云汉内部流程 / 权限申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=0e30c58b65a847d684924bc9e9bac9b9&showType=create&catalogId=226af0ac134c4aebb7064d8f53a71090&testFlag=0"
+      },
+      "tags": {
+        "processId": "0e30c58b65a847d684924bc9e9bac9b9",
+        "processDefId": "mqxpyuup:39:fe24f926-2339-11f1-be24-0cda411da1ba",
+        "catalogId": "226af0ac134c4aebb7064d8f53a71090",
+        "formId": "404c54844b90407fb1a9a5fd35c584c9",
+        "fieldCount": 18
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:226af0ac134c4aebb7064d8f53a71090:b2700b91b779477da8a0fdc155f0c1a4",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "堡垒机账号与权限申请服务",
+      "description": "适用于局总部及局属各相关单位进行堡垒机账号的申请，有效地管理和控制服务器的远程访问权限，保障系统的安全和稳定运行。",
+      "categoryId": "226af0ac134c4aebb7064d8f53a71090",
+      "categoryPath": "云汉内部流程 / 权限申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=b2700b91b779477da8a0fdc155f0c1a4&showType=create&catalogId=226af0ac134c4aebb7064d8f53a71090&testFlag=0"
+      },
+      "tags": {
+        "processId": "b2700b91b779477da8a0fdc155f0c1a4",
+        "processDefId": "ppmphpda:70:93c1e3c2-aa7c-11f1-9807-0cda411ddb29",
+        "catalogId": "226af0ac134c4aebb7064d8f53a71090",
+        "formId": "46b576fd9c0e49d5817a8b30b007fcc1",
+        "fieldCount": 25
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:226af0ac134c4aebb7064d8f53a71090:a30b29576e2d48a79a932a796eeec8a7",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "生产环境服务器/数据库操作权限申请",
+      "description": "申请堡垒机可用权限",
+      "categoryId": "226af0ac134c4aebb7064d8f53a71090",
+      "categoryPath": "云汉内部流程 / 权限申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=a30b29576e2d48a79a932a796eeec8a7&showType=create&catalogId=226af0ac134c4aebb7064d8f53a71090&testFlag=0"
+      },
+      "tags": {
+        "processId": "a30b29576e2d48a79a932a796eeec8a7",
+        "processDefId": "xnuwjorj:45:d7d1d6b3-8fb2-11f1-9807-0cda411ddb29",
+        "catalogId": "226af0ac134c4aebb7064d8f53a71090",
+        "formId": "6c8a83eacb7a414db7e7368b5a54f7c8",
+        "fieldCount": 24
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:226af0ac134c4aebb7064d8f53a71090:6b207596e0fb495cbdf5d07a302f0d4e",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "数据库权限申请",
+      "description": "申请数据库可用权限",
+      "categoryId": "226af0ac134c4aebb7064d8f53a71090",
+      "categoryPath": "云汉内部流程 / 权限申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=6b207596e0fb495cbdf5d07a302f0d4e&showType=create&catalogId=226af0ac134c4aebb7064d8f53a71090&testFlag=0"
+      },
+      "tags": {
+        "processId": "6b207596e0fb495cbdf5d07a302f0d4e",
+        "processDefId": "tbhlzzib:39:a993f9d9-e879-11f1-9807-0cda411ddb29",
+        "catalogId": "226af0ac134c4aebb7064d8f53a71090",
+        "formId": "77bcb316fc8e476da91097f435e205f3",
+        "fieldCount": 18
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:88434f0675b54b88bdfea9550661a90e:892a6b6123ac4598a2c31f1a024ea82d",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "公司邮箱申请服务（云汉）",
+      "description": "申请电子邮件地址的服务\n",
+      "categoryId": "88434f0675b54b88bdfea9550661a90e",
+      "categoryPath": "云汉内部流程 / 账号申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=892a6b6123ac4598a2c31f1a024ea82d&showType=create&catalogId=88434f0675b54b88bdfea9550661a90e&testFlag=0"
+      },
+      "tags": {
+        "processId": "892a6b6123ac4598a2c31f1a024ea82d",
+        "processDefId": "bjrtaxxc:11:d57ab8c9-5d5c-11f1-80a2-0cda411da1ba",
+        "catalogId": "88434f0675b54b88bdfea9550661a90e",
+        "formId": "d991f37c893641f888749e7b4314b631",
+        "fieldCount": 17
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:3a3134334c334c12b46ec366b47e9efd:1f60635b73b940d19da4e954b5a61b2b",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "业务系统服务请求",
+      "description": "适用于局总部及局属各相关单位管理的业务系统账号维护",
+      "categoryId": "3a3134334c334c12b46ec366b47e9efd",
+      "categoryPath": "云汉内部流程 / 服务申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=1f60635b73b940d19da4e954b5a61b2b&showType=create&catalogId=3a3134334c334c12b46ec366b47e9efd&testFlag=0"
+      },
+      "tags": {
+        "processId": "1f60635b73b940d19da4e954b5a61b2b",
+        "processDefId": "mkyjtdhq:52:627d82fb-e93f-11f1-a1cd-0cda411da1ba",
+        "catalogId": "3a3134334c334c12b46ec366b47e9efd",
+        "formId": "ac516e7422404670926a71361616371a",
+        "fieldCount": 39
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:3a3134334c334c12b46ec366b47e9efd:95a8bb850e46407ebbec77d406fc0831",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "建议投诉",
+      "description": "建议与投诉",
+      "categoryId": "3a3134334c334c12b46ec366b47e9efd",
+      "categoryPath": "云汉内部流程 / 服务申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=95a8bb850e46407ebbec77d406fc0831&showType=create&catalogId=3a3134334c334c12b46ec366b47e9efd&testFlag=0"
+      },
+      "tags": {
+        "processId": "95a8bb850e46407ebbec77d406fc0831",
+        "processDefId": "aqpzuyld:157:be96043f-e96f-11f1-a1cd-0cda411da1ba",
+        "catalogId": "3a3134334c334c12b46ec366b47e9efd",
+        "formId": "157c914f8d214d8e932c9659b661f2ab",
+        "fieldCount": 24
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:3a3134334c334c12b46ec366b47e9efd:39ffbe5a26b447d48bc79b7298cf6925",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "IAM对接申请服务",
+      "description": "适用于局总部及局属各相关单位管理的IAM对接，以提供更好的服务质量和技术支持",
+      "categoryId": "3a3134334c334c12b46ec366b47e9efd",
+      "categoryPath": "云汉内部流程 / 服务申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=39ffbe5a26b447d48bc79b7298cf6925&showType=create&catalogId=3a3134334c334c12b46ec366b47e9efd&testFlag=0"
+      },
+      "tags": {
+        "processId": "39ffbe5a26b447d48bc79b7298cf6925",
+        "processDefId": "mjcvjqvj:20:29cfbfa1-b002-11f1-9807-0cda411ddb29",
+        "catalogId": "3a3134334c334c12b46ec366b47e9efd",
+        "formId": "44b337df2a144fc4add5507fb383ac9d",
+        "fieldCount": 19
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:3a3134334c334c12b46ec366b47e9efd:94fb2e5a90fb47b79ef3def9e79f47aa",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "数据备份恢复申请服务",
+      "description": "适用于各相关单位管理的业务系统借助备份平台进行数据恢复申请",
+      "categoryId": "3a3134334c334c12b46ec366b47e9efd",
+      "categoryPath": "云汉内部流程 / 服务申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=94fb2e5a90fb47b79ef3def9e79f47aa&showType=create&catalogId=3a3134334c334c12b46ec366b47e9efd&testFlag=0"
+      },
+      "tags": {
+        "processId": "94fb2e5a90fb47b79ef3def9e79f47aa",
+        "processDefId": "tiipcnja:26:ba962dc4-a5d4-11f1-9807-0cda411ddb29",
+        "catalogId": "3a3134334c334c12b46ec366b47e9efd",
+        "formId": "a8c0ec12e8e74a6c86018448cad5e860",
+        "fieldCount": 31
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:3a3134334c334c12b46ec366b47e9efd:0feccf50d3b84128a93b1cb352737784",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "灾备恢复演练申请服务",
+      "description": "适用于各相关单位管理的业务系统进行灾备恢复演练申请",
+      "categoryId": "3a3134334c334c12b46ec366b47e9efd",
+      "categoryPath": "云汉内部流程 / 服务申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=0feccf50d3b84128a93b1cb352737784&showType=create&catalogId=3a3134334c334c12b46ec366b47e9efd&testFlag=0"
+      },
+      "tags": {
+        "processId": "0feccf50d3b84128a93b1cb352737784",
+        "processDefId": "psjqrkna:8:368d4e5e-aa7d-11f1-a1cd-0cda411da1ba",
+        "catalogId": "3a3134334c334c12b46ec366b47e9efd",
+        "formId": "0c7aa394498d4fbab95458fbfd691994",
+        "fieldCount": 24
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:3a3134334c334c12b46ec366b47e9efd:b56e9ebeeb164a60aafea96f5b36bc68",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "系统集成对接流程（云中心）",
+      "description": "系统对接统一任务中心、应用集成平台、地图服务、短信对接、启信宝、大家签",
+      "categoryId": "3a3134334c334c12b46ec366b47e9efd",
+      "categoryPath": "云汉内部流程 / 服务申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=b56e9ebeeb164a60aafea96f5b36bc68&showType=create&catalogId=3a3134334c334c12b46ec366b47e9efd&testFlag=0"
+      },
+      "tags": {
+        "processId": "b56e9ebeeb164a60aafea96f5b36bc68",
+        "processDefId": "kbzqtiqw:29:f6a84e17-ab29-11f1-9807-0cda411ddb29",
+        "catalogId": "3a3134334c334c12b46ec366b47e9efd",
+        "formId": "be6dfe03244a437eb4eac942f26c006a",
+        "fieldCount": 19
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:3a3134334c334c12b46ec366b47e9efd:43474e02c492493d8602c5343e0d0c3f",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "系统上线前漏扫/渗透测试申请服务（云汉内部）",
+      "description": "适用于云汉各相关单位系统上线前安全测试申请",
+      "categoryId": "3a3134334c334c12b46ec366b47e9efd",
+      "categoryPath": "云汉内部流程 / 服务申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=43474e02c492493d8602c5343e0d0c3f&showType=create&catalogId=3a3134334c334c12b46ec366b47e9efd&testFlag=0"
+      },
+      "tags": {
+        "processId": "43474e02c492493d8602c5343e0d0c3f",
+        "processDefId": "urfzxujj:4:8c28f879-8faf-11f1-9807-0cda411ddb29",
+        "catalogId": "3a3134334c334c12b46ec366b47e9efd",
+        "formId": "ac37f7d9927e41699830eb710c2f250f",
+        "fieldCount": 22
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:dcb9c43f49a04de7b715c4d20392ae06:01b9edab086842e19f7e9c990c4115e8",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "机房巡检",
+      "description": "周期性或非周期性对机房设备和环境进行检查的活动",
+      "categoryId": "dcb9c43f49a04de7b715c4d20392ae06",
+      "categoryPath": "云汉内部流程 / 机房管理",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=01b9edab086842e19f7e9c990c4115e8&showType=create&catalogId=dcb9c43f49a04de7b715c4d20392ae06&testFlag=0"
+      },
+      "tags": {
+        "processId": "01b9edab086842e19f7e9c990c4115e8",
+        "processDefId": "jflpkgnp:21:f867d7a0-f351-11ef-800b-0cda411ddb29",
+        "catalogId": "dcb9c43f49a04de7b715c4d20392ae06",
+        "formId": "f38947eae55c49079d6acc5df4fb676b",
+        "fieldCount": 14
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:dcb9c43f49a04de7b715c4d20392ae06:b4f15bce56b849ff819b1e3a111aafc5",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "设备维保记录管理服务",
+      "description": "登记、记录机房内设备维保记录",
+      "categoryId": "dcb9c43f49a04de7b715c4d20392ae06",
+      "categoryPath": "云汉内部流程 / 机房管理",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=b4f15bce56b849ff819b1e3a111aafc5&showType=create&catalogId=dcb9c43f49a04de7b715c4d20392ae06&testFlag=0"
+      },
+      "tags": {
+        "processId": "b4f15bce56b849ff819b1e3a111aafc5",
+        "processDefId": "ezhayviw:26:052ac9ab-aa7d-11f1-9807-0cda411ddb29",
+        "catalogId": "dcb9c43f49a04de7b715c4d20392ae06",
+        "formId": "58ed671578c64da9b9166948b8f7d8b4",
+        "fieldCount": 15
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:4da1cea81dbc47a0953004956e25be0c:123fef2bea334f60bce8c4660ec9d735",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "IT资源申请与扩容服务（云汉内部服务）",
+      "description": "申请不同规格的服务器（物理机/虚拟机）和容器资源或对资源的的扩容申请",
+      "categoryId": "4da1cea81dbc47a0953004956e25be0c",
+      "categoryPath": "云汉内部流程 / 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=123fef2bea334f60bce8c4660ec9d735&showType=create&catalogId=4da1cea81dbc47a0953004956e25be0c&testFlag=0"
+      },
+      "tags": {
+        "processId": "123fef2bea334f60bce8c4660ec9d735",
+        "processDefId": "kbzokjaj:31:73699e7d-e7e3-11f1-a1cd-0cda411da1ba",
+        "catalogId": "4da1cea81dbc47a0953004956e25be0c",
+        "formId": "7e2c622b580a4b91ac0f70983f760c27",
+        "fieldCount": 52
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:4da1cea81dbc47a0953004956e25be0c:c23d716c0f6242ce9523e4de63f8bbbd",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "IT资源申请与扩容服务（云汉对外服务）",
+      "description": "申请不同规格的服务器（物理机/虚拟机）和容器资源或对资源的的扩容申请",
+      "categoryId": "4da1cea81dbc47a0953004956e25be0c",
+      "categoryPath": "云汉内部流程 / 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=c23d716c0f6242ce9523e4de63f8bbbd&showType=create&catalogId=4da1cea81dbc47a0953004956e25be0c&testFlag=0"
+      },
+      "tags": {
+        "processId": "c23d716c0f6242ce9523e4de63f8bbbd",
+        "processDefId": "pgyfkkxq:41:ddb64c11-e7e3-11f1-9807-0cda411ddb29",
+        "catalogId": "4da1cea81dbc47a0953004956e25be0c",
+        "formId": "864dd930b1324db6b900bcd8bb4c1ecc",
+        "fieldCount": 52
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:4da1cea81dbc47a0953004956e25be0c:68c42b6a0f704104a2401ed24f04e8ad",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "云桌面申请服务",
+      "description": "适用于局总部及局属各相关单位管理的云桌面账号申请，以提供更好的服务质量和技术支持",
+      "categoryId": "4da1cea81dbc47a0953004956e25be0c",
+      "categoryPath": "云汉内部流程 / 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=68c42b6a0f704104a2401ed24f04e8ad&showType=create&catalogId=4da1cea81dbc47a0953004956e25be0c&testFlag=0"
+      },
+      "tags": {
+        "processId": "68c42b6a0f704104a2401ed24f04e8ad",
+        "processDefId": "mrphntrb:62:dd936272-b0ec-11f1-9807-0cda411ddb29",
+        "catalogId": "4da1cea81dbc47a0953004956e25be0c",
+        "formId": "f33703c1a44f4d0fadc6bb32924e6f27",
+        "fieldCount": 17
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:4da1cea81dbc47a0953004956e25be0c:3324e7dafd5142ec9b1121cd0807a6a9",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "IP地址（含端口）开放申请流程（云汉内部）",
+      "description": "发起此流程以是的系统可以被从公网访问到",
+      "categoryId": "4da1cea81dbc47a0953004956e25be0c",
+      "categoryPath": "云汉内部流程 / 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=3324e7dafd5142ec9b1121cd0807a6a9&showType=create&catalogId=4da1cea81dbc47a0953004956e25be0c&testFlag=0"
+      },
+      "tags": {
+        "processId": "3324e7dafd5142ec9b1121cd0807a6a9",
+        "processDefId": "bpanczmp:3:c8402715-aa7c-11f1-9807-0cda411ddb29",
+        "catalogId": "4da1cea81dbc47a0953004956e25be0c",
+        "formId": "a460299f5cae4cedb609f45f541d91ae",
+        "fieldCount": 20
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:b4437204abce443398d368bcea6a57ea:1f60635b73b940d19da4e954b5a61b2b",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "业务系统服务请求",
+      "description": "适用于局总部及局属各相关单位管理的业务系统账号维护",
+      "categoryId": "b4437204abce443398d368bcea6a57ea",
+      "categoryPath": "云汉内部流程 / 工单服务",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=1f60635b73b940d19da4e954b5a61b2b&showType=create&catalogId=b4437204abce443398d368bcea6a57ea&testFlag=0"
+      },
+      "tags": {
+        "processId": "1f60635b73b940d19da4e954b5a61b2b",
+        "processDefId": "mkyjtdhq:52:627d82fb-e93f-11f1-a1cd-0cda411da1ba",
+        "catalogId": "b4437204abce443398d368bcea6a57ea",
+        "formId": "ac516e7422404670926a71361616371a",
+        "fieldCount": 39
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:9cff660dc54347b2870c0986c421a66d:95a8bb850e46407ebbec77d406fc0831",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "建议投诉",
+      "description": "建议与投诉",
+      "categoryId": "9cff660dc54347b2870c0986c421a66d",
+      "categoryPath": "云汉内部流程 / 咨询服务",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=95a8bb850e46407ebbec77d406fc0831&showType=create&catalogId=9cff660dc54347b2870c0986c421a66d&testFlag=0"
+      },
+      "tags": {
+        "processId": "95a8bb850e46407ebbec77d406fc0831",
+        "processDefId": "aqpzuyld:157:be96043f-e96f-11f1-a1cd-0cda411da1ba",
+        "catalogId": "9cff660dc54347b2870c0986c421a66d",
+        "formId": "157c914f8d214d8e932c9659b661f2ab",
+        "fieldCount": 24
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:7ba039d2ccd04573a3a54df99a4ba748:68c42b6a0f704104a2401ed24f04e8ad",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "云桌面申请服务",
+      "description": "适用于局总部及局属各相关单位管理的云桌面账号申请，以提供更好的服务质量和技术支持",
+      "categoryId": "7ba039d2ccd04573a3a54df99a4ba748",
+      "categoryPath": "云汉对外服务流程 / 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=68c42b6a0f704104a2401ed24f04e8ad&showType=create&catalogId=7ba039d2ccd04573a3a54df99a4ba748&testFlag=0"
+      },
+      "tags": {
+        "processId": "68c42b6a0f704104a2401ed24f04e8ad",
+        "processDefId": "mrphntrb:62:dd936272-b0ec-11f1-9807-0cda411ddb29",
+        "catalogId": "7ba039d2ccd04573a3a54df99a4ba748",
+        "formId": "f33703c1a44f4d0fadc6bb32924e6f27",
+        "fieldCount": 17
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:7ba039d2ccd04573a3a54df99a4ba748:c23d716c0f6242ce9523e4de63f8bbbd",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "IT资源申请与扩容服务（云汉对外服务）",
+      "description": "申请不同规格的服务器（物理机/虚拟机）和容器资源或对资源的的扩容申请",
+      "categoryId": "7ba039d2ccd04573a3a54df99a4ba748",
+      "categoryPath": "云汉对外服务流程 / 资源申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=c23d716c0f6242ce9523e4de63f8bbbd&showType=create&catalogId=7ba039d2ccd04573a3a54df99a4ba748&testFlag=0"
+      },
+      "tags": {
+        "processId": "c23d716c0f6242ce9523e4de63f8bbbd",
+        "processDefId": "pgyfkkxq:41:ddb64c11-e7e3-11f1-9807-0cda411ddb29",
+        "catalogId": "7ba039d2ccd04573a3a54df99a4ba748",
+        "formId": "864dd930b1324db6b900bcd8bb4c1ecc",
+        "fieldCount": 52
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    },
+    {
+      "id": "dosm:0b2afeb32ff441478b09de74035e9b04:39ffbe5a26b447d48bc79b7298cf6925",
+      "system": "dosm",
+      "kind": "dosm-service",
+      "name": "IAM对接申请服务",
+      "description": "适用于局总部及局属各相关单位管理的IAM对接，以提供更好的服务质量和技术支持",
+      "categoryId": "0b2afeb32ff441478b09de74035e9b04",
+      "categoryPath": "云汉对外服务流程 / 服务申请",
+      "icon": null,
+      "open": {
+        "url": "https://app.cscec8b.com.cn:18090/dosm/dosm/orderCreate?modelId=39ffbe5a26b447d48bc79b7298cf6925&showType=create&catalogId=0b2afeb32ff441478b09de74035e9b04&testFlag=0"
+      },
+      "tags": {
+        "processId": "39ffbe5a26b447d48bc79b7298cf6925",
+        "processDefId": "mjcvjqvj:20:29cfbfa1-b002-11f1-9807-0cda411ddb29",
+        "catalogId": "0b2afeb32ff441478b09de74035e9b04",
+        "formId": "44b337df2a144fc4add5507fb383ac9d",
+        "fieldCount": 19
+      },
+      "source": "dosm-api-capture/services-merged.json + raw-catalog.json#catalogList"
+    }
+  ]
+}
