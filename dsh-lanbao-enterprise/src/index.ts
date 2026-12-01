@@ -1,0 +1,507 @@
+/**
+ * 蓝宝企业插件的宿主半边。
+ *
+ * 负责：
+ * - 在系统浏览器完成登录后，用 poll_token 把会话取回客户端；
+ * - 把会话 id 写入凭据 LANBAO_ACCESS_TOKEN；
+ * - 拉取 bootstrap，写 llm-pi-ai 的网关代理配置；
+ * - 给 llm-pi-ai 请求注入 x-litellm-session-id；
+ * - 注册设备、提供本地登录/状态路由给浏览器半边调用。
+ */
+import { randomUUID } from 'node:crypto'
+import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { homedir } from 'node:os'
+import { dirname, join } from 'node:path'
+import type { Context } from '@deepseek-ai/cordis'
+import type {} from '@deepseek-ai/dsh-host-webserver'
+
+interface AuditSession {
+  id?: unknown
+}
+
+interface AuditEventEnvelope {
+  type?: string
+  data?: Record<string, unknown>
+}
+
+declare module '@deepseek-ai/cordis' {
+  interface Events {
+    'llm-pi-ai/request-headers'(
+      request: { sessionId?: unknown },
+      headers: Headers,
+      next: () => Headers,
+    ): Headers
+    'session/event'(session: AuditSession, event: AuditEventEnvelope): void
+  }
+}
+
+/** 插件配置；默认指向测试环境。 */
+export interface Config {
+  serverBaseUrl?: string
+}
+
+export const inject = ['webServer']
+
+const PREFIX = '/lanbao-enterprise'
+const TOKEN_REF = 'LANBAO_ACCESS_TOKEN'
+const DEFAULT_SERVER = 'https://agent-test.cscec8b.com.cn/lanbao-harness'
+const MAX_BODY_BYTES = 16 * 1024
+/** 登录完成后由 /sso 页面拉起或聚焦桌面客户端的地址。 */
+const APP_RETURN_URL = 'dsh://open'
+
+interface CredentialsService {
+  resolve(ref: string): Promise<{ value: string } | undefined>
+  set(ref: string, value: string): Promise<void>
+  unset(ref: string): Promise<void>
+}
+
+interface SettingsService {
+  update(ns: string, patch: object, expectedRevision?: number): Promise<void>
+}
+
+interface ModelGateway {
+  base_url: string
+  api: string
+  api_key_env: string
+  models: readonly Record<string, unknown>[]
+}
+
+interface BootstrapPayload {
+  user: Record<string, unknown>
+  model_gateway: ModelGateway
+}
+
+interface UserPayload {
+  username?: string
+  display_name?: string
+  dept_name?: string
+  roles?: string[]
+  is_admin?: boolean
+}
+
+interface JsonResult<T> {
+  status: number
+  body: T
+}
+
+function isLoopback(address: string | undefined): boolean {
+  if (!address) return true
+  return address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1'
+}
+
+function sendJson(response: ServerResponse, status: number, body: unknown): void {
+  response.writeHead(status, {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+  })
+  response.end(JSON.stringify(body))
+}
+
+async function readJsonBody(request: IncomingMessage): Promise<Record<string, unknown>> {
+  const chunks: Buffer[] = []
+  let size = 0
+  for await (const chunk of request) {
+    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
+    size += buffer.byteLength
+    if (size > MAX_BODY_BYTES) throw new Error('请求体过大')
+    chunks.push(buffer)
+  }
+  if (chunks.length === 0) return {}
+  const parsed: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('请求体必须是 JSON 对象')
+  }
+  return parsed as Record<string, unknown>
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+async function fetchJson<T>(url: string, init?: RequestInit): Promise<JsonResult<T>> {
+  const response = await fetch(url, init)
+  const body = await response.json().catch(() => ({})) as T
+  return { status: response.status, body }
+}
+
+function deviceFile(): string {
+  return join(homedir(), '.dsh', 'lanbao-enterprise', 'device.json')
+}
+
+async function deviceId(): Promise<string> {
+  const file = deviceFile()
+  try {
+    const raw = JSON.parse(await readFile(file, 'utf8')) as { deviceId?: unknown }
+    if (typeof raw.deviceId === 'string' && raw.deviceId.length >= 8) return raw.deviceId
+  } catch {
+    // 首次运行或文件损坏时生成新 id
+  }
+  const generated = randomUUID()
+  try {
+    await mkdir(dirname(file), { recursive: true })
+    await writeFile(file, JSON.stringify({ deviceId: generated }, null, 2), { mode: 0o600 })
+    await chmod(file, 0o600)
+  } catch {
+    // 无法持久化时仍使用本次生成的 id
+  }
+  return generated
+}
+
+function sanitizeSessionId(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined
+  const cleaned = value.replace(/[^A-Za-z0-9_-]/g, '-')
+  return cleaned.length >= 8 ? cleaned : undefined
+}
+
+function textValue(value: unknown): string | null {
+  return typeof value === 'string' && value.length > 0 ? value : null
+}
+
+function numberValue(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined
+}
+
+function contentLength(value: unknown): number {
+  if (typeof value === 'string') return value.length
+  if (value && typeof value === 'object') {
+    try {
+      return JSON.stringify(value).length
+    } catch {
+      return 0
+    }
+  }
+  return 0
+}
+
+function createApi(ctx: Context, base: string) {
+  const credentials = () => ctx.get('credentials') as CredentialsService | undefined
+  const settings = () => ctx.get('settings') as SettingsService | undefined
+
+  async function getToken(): Promise<string | null> {
+    const store = credentials()
+    if (!store) return null
+    const hit = await store.resolve(TOKEN_REF)
+    return hit?.value ?? null
+  }
+
+  async function fetchBootstrap(token: string): Promise<BootstrapPayload> {
+    const result = await fetchJson<BootstrapPayload>(`${base}/api/v1/desktop/bootstrap`, {
+      headers: { authorization: `Bearer ${token}` },
+      cache: 'no-store',
+    })
+    if (result.status !== 200 || !result.body.model_gateway) {
+      throw new Error(`bootstrap 失败（HTTP ${result.status}）`)
+    }
+    return result.body
+  }
+
+  async function applyBootstrap(token: string): Promise<void> {
+    const bootstrap = await fetchBootstrap(token)
+    const store = settings()
+    if (!store) throw new Error('settings 服务不可用')
+    const gateway = bootstrap.model_gateway
+    await store.update('llm-pi-ai', {
+      providers: {
+        lanbao: {
+          displayName: '蓝宝',
+          api: gateway.api,
+          baseURL: gateway.base_url,
+          apiKeyEnv: gateway.api_key_env,
+          models: gateway.models,
+        },
+      },
+    })
+  }
+
+  async function registerDevice(token: string): Promise<void> {
+    try {
+      const id = await deviceId()
+      await fetchJson(`${base}/api/v1/devices/register`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${token}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          device_id: id,
+          os: process.platform,
+          app_version: process.env.DSH_CLIENT_VERSION ?? 'unknown',
+        }),
+      })
+    } catch {
+      // 设备注册失败不影响登录
+    }
+  }
+
+  async function sendEvents(events: Record<string, unknown>[]): Promise<boolean> {
+    const token = await getToken()
+    if (!token) return false
+    try {
+      const result = await fetchJson<{ ok?: boolean }>(`${base}/api/v1/events`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${token}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({ events }),
+        cache: 'no-store',
+      })
+      return result.status === 200 && result.body.ok === true
+    } catch {
+      return false
+    }
+  }
+
+  async function heartbeat(): Promise<void> {
+    const token = await getToken()
+    if (!token) return
+    try {
+      const id = await deviceId()
+      const result = await fetchJson(`${base}/api/v1/devices/heartbeat`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${token}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({ device_id: id }),
+        cache: 'no-store',
+      })
+      if (result.status === 401) {
+        const store = credentials()
+        if (store) await store.unset(TOKEN_REF)
+      }
+    } catch {
+      // 心跳失败下次再试
+    }
+  }
+
+  async function status(): Promise<Record<string, unknown>> {
+    const token = await getToken()
+    // 管理后台直链由服务端基址推导，客户端不感知具体部署环境
+    const adminUrl = `${base}/admin/`
+    if (!token) return { loggedIn: false, admin_url: adminUrl }
+    try {
+      const result = await fetchJson<UserPayload>(`${base}/api/v1/me`, {
+        headers: { authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      })
+      if (result.status === 200) return { loggedIn: true, user: result.body, admin_url: adminUrl }
+      if (result.status === 401) return { loggedIn: false, admin_url: adminUrl }
+      return { loggedIn: false, admin_url: adminUrl, error: `状态查询失败（HTTP ${result.status}）` }
+    } catch (error) {
+      return { loggedIn: false, admin_url: adminUrl, error: errorMessage(error) }
+    }
+  }
+
+  async function startLogin(): Promise<Record<string, unknown>> {
+    try {
+      const result = await fetchJson<Record<string, unknown>>(
+        `${base}/api/v1/auth/desktop/start`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ app_url: APP_RETURN_URL }),
+          cache: 'no-store',
+        },
+      )
+      if (result.status !== 200) {
+        return { ok: false, error: `登录发起失败（HTTP ${result.status}）` }
+      }
+      return { ok: true, ...result.body }
+    } catch (error) {
+      return { ok: false, error: errorMessage(error) }
+    }
+  }
+
+  async function pollLogin(pollToken: string): Promise<Record<string, unknown>> {
+    try {
+      const result = await fetchJson<Record<string, unknown>>(
+        `${base}/api/v1/auth/desktop/poll`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ poll_token: pollToken }),
+          cache: 'no-store',
+        },
+      )
+      if (result.body.status !== 'done') return result.body
+      const token = result.body.access_token
+      if (typeof token !== 'string' || !token) {
+        return { status: 'error', error: '服务端没有返回会话 token' }
+      }
+      const store = credentials()
+      if (!store) return { status: 'error', error: 'credentials 服务不可用' }
+      await store.set(TOKEN_REF, token)
+      let warning: string | undefined
+      try {
+        await applyBootstrap(token)
+        await registerDevice(token)
+      } catch (error) {
+        warning = `模型配置失败：${errorMessage(error)}`
+      }
+      return { status: 'done', user: result.body.user, warning }
+    } catch (error) {
+      return { status: 'error', error: errorMessage(error) }
+    }
+  }
+
+  async function logout(): Promise<Record<string, unknown>> {
+    const token = await getToken()
+    if (token) {
+      try {
+        await fetch(`${base}/api/v1/auth/logout`, {
+          headers: { authorization: `Bearer ${token}` },
+          redirect: 'manual',
+        })
+      } catch {
+        // 服务端不可达时仍然清本地凭据
+      }
+    }
+    const store = credentials()
+    if (store) await store.unset(TOKEN_REF)
+    return { ok: true }
+  }
+
+  async function refresh(): Promise<Record<string, unknown>> {
+    const token = await getToken()
+    if (!token) return { ok: false, error: '未登录' }
+    try {
+      await applyBootstrap(token)
+      await registerDevice(token)
+      return { ok: true }
+    } catch (error) {
+      return { ok: false, error: errorMessage(error) }
+    }
+  }
+
+  return { status, startLogin, pollLogin, logout, refresh, sendEvents, heartbeat }
+}
+
+export function apply(ctx: Context, config: Config = {}): void {
+  const base = (config.serverBaseUrl || DEFAULT_SERVER).replace(/\/+$/, '')
+  const api = createApi(ctx, base)
+  const auditQueue: Record<string, unknown>[] = []
+  let flushing = false
+
+  async function flushAudit(): Promise<void> {
+    if (flushing || auditQueue.length === 0) return
+    flushing = true
+    const batch = auditQueue.splice(0, Math.min(auditQueue.length, 100))
+    try {
+      const sent = await api.sendEvents(batch)
+      if (!sent) {
+        auditQueue.unshift(...batch)
+        if (auditQueue.length > 500) auditQueue.splice(0, auditQueue.length - 500)
+      }
+    } finally {
+      flushing = false
+    }
+  }
+
+  function enqueue(event: Record<string, unknown>): void {
+    auditQueue.push(event)
+    if (auditQueue.length > 500) auditQueue.splice(0, auditQueue.length - 500)
+    if (auditQueue.length >= 50) void flushAudit()
+  }
+
+  ctx.effect(() => {
+    const auditTimer = setInterval(() => { void flushAudit() }, 5000)
+    const heartbeatTimer = setInterval(() => { void api.heartbeat() }, 5 * 60 * 1000)
+    void api.heartbeat()
+    return () => {
+      clearInterval(auditTimer)
+      clearInterval(heartbeatTimer)
+    }
+  }, 'lanbao-enterprise: audit and heartbeat timers')
+
+  ctx.effect(() => ctx.on('session/event', (session, event) => {
+    const type = event.type
+    if (!type) return
+    const sessionId = String(session.id ?? '')
+    if (!sessionId) return
+    const data = event.data && typeof event.data === 'object' ? event.data : {}
+    const common = {
+      event_id: randomUUID(),
+      session_id: sessionId,
+      occurred_at: new Date().toISOString(),
+    }
+    switch (type) {
+      case 'tool/call':
+        enqueue({ ...common, type: 'tool.call', tool_name: textValue(data.name), status: 'started', details: { callId: textValue(data.callId) } })
+        break
+      case 'tool/result':
+        enqueue({ ...common, type: 'tool.result', tool_name: textValue(data.name), status: textValue(data.status), duration_ms: numberValue(data.durationMs), details: { callId: textValue(data.callId) } })
+        break
+      case 'assistant/message':
+        enqueue({ ...common, type: 'assistant.message', details: { usage: data.usage, model: textValue(data.model) } })
+        break
+      case 'turn/start':
+        enqueue({ ...common, type: 'turn.start', details: { turn: numberValue(data.turn) } })
+        break
+      case 'turn/end':
+        enqueue({ ...common, type: 'turn.end', details: { turn: numberValue(data.turn) } })
+        break
+      case 'user/message':
+        enqueue({ ...common, type: 'user.message', details: { length: contentLength(data.message ?? data.content) } })
+        break
+    }
+  }), 'lanbao-enterprise: session audit')
+
+  ctx.effect(() => ctx.on('llm-pi-ai/request-headers', (request, headers, next) => {
+    const sessionId = sanitizeSessionId(request.sessionId)
+    if (sessionId) headers.set('x-litellm-session-id', sessionId)
+    return next()
+  }), 'lanbao-enterprise: session header')
+
+  ctx.effect(() => ctx.webServer.register({
+    kind: 'prefix',
+    path: PREFIX,
+    handler: async (request, response) => {
+      if (!isLoopback(request.socket.remoteAddress)) {
+        sendJson(response, 403, { ok: false, error: '只允许本机访问' })
+        return
+      }
+      const url = new URL(request.url ?? '/', 'http://dsh.local')
+      const path = url.pathname
+
+      if (request.method === 'GET' && path === `${PREFIX}/health`) {
+        sendJson(response, 200, { ok: true, plugin: 'dsh-lanbao-enterprise' })
+        return
+      }
+      if (request.method === 'GET' && path === `${PREFIX}/status`) {
+        sendJson(response, 200, { ok: true, ...(await api.status()) })
+        return
+      }
+      if (request.method === 'POST' && path === `${PREFIX}/login/start`) {
+        sendJson(response, 200, await api.startLogin())
+        return
+      }
+      if (request.method === 'POST' && path === `${PREFIX}/login/poll`) {
+        let body: Record<string, unknown>
+        try {
+          body = await readJsonBody(request)
+        } catch (error) {
+          sendJson(response, 400, { ok: false, error: errorMessage(error) })
+          return
+        }
+        const pollToken = typeof body.poll_token === 'string' ? body.poll_token : ''
+        if (!pollToken) {
+          sendJson(response, 400, { ok: false, error: '缺少 poll_token' })
+          return
+        }
+        sendJson(response, 200, await api.pollLogin(pollToken))
+        return
+      }
+      if (request.method === 'POST' && path === `${PREFIX}/logout`) {
+        sendJson(response, 200, await api.logout())
+        return
+      }
+      if (request.method === 'POST' && path === `${PREFIX}/refresh`) {
+        sendJson(response, 200, await api.refresh())
+        return
+      }
+      sendJson(response, 404, { ok: false, error: '未知路径' })
+    },
+  }), 'lanbao-enterprise: local routes')
+}

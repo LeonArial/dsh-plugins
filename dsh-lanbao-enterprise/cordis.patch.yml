@@ -1,0 +1,12 @@
+# 官方账号插件提供左下角账号菜单和「账号与余额」设置页，两处都由本插件接管。
+# 只做插槽覆盖时设置导航会把两条同 id 的注册都列出来（导航读的是原始注册表），
+# 所以整行停用；账号服务本体是独立插件，不受影响。
+# name 是匹配断言：上游换了包名时这条补丁跳过并告警，不会误停别的行。
+- id: ui-settings-account
+  name: '@deepseek-ai/dsh-client-ui-settings-account'
+  disabled: true
+
+# 插入蓝宝企业插件。宿主半边注册本地登录/状态路由，浏览器半边接管账号入口与设置账号区。
+- insert:
+    - id: lanbao-enterprise
+      name: dsh-lanbao-enterprise
