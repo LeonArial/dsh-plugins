@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
 import {
+  IconChevronDownOutlineMedium,
   IconGaugeOutlineRegular,
   IconPaperPlaneOutlineRegular,
   IconSettingsOutlineRegular,
@@ -84,21 +85,50 @@ export function AccountLauncher({
     alignItems: 'center',
     justifyContent: narrow ? 'center' : 'flex-start',
     width: narrow ? 36 : '100%',
-    height: narrow ? 36 : signedIn ? 44 : 32,
-    gap: narrow ? 0 : 8,
-    padding: narrow ? 0 : signedIn ? 6 : '6px 8px',
+    height: narrow ? 36 : signedIn ? 48 : 40,
+    gap: narrow ? 0 : 10,
+    padding: narrow ? 0 : '7px 8px',
     border: 0,
-    borderRadius: 'var(--dsw-radius-md, 8px)',
+    borderRadius: 'var(--dsw-radius-md, 10px)',
     background: hover || open ? 'var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, 0.06))' : 'transparent',
     color: 'var(--dsw-alias-label-primary, inherit)',
     font: 'inherit',
     fontSize: 14,
+    textAlign: 'left',
     cursor: 'pointer',
+    transition: 'background .15s',
+  }
+
+  const avatarStyle: CSSProperties = {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flex: 'none',
+    width: 30,
+    height: 30,
+    overflow: 'hidden',
+    borderRadius: '50%',
+    background: 'var(--dsw-alias-bg-skeleton, rgba(0, 0, 0, 0.06))',
+    color: 'var(--dsw-alias-label-tertiary, inherit)',
+    fontSize: 13,
+    fontWeight: 600,
+  }
+
+  const avatarImageStyle: CSSProperties = {
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+    objectPosition: 'center',
+    borderRadius: '50%',
+    clipPath: 'circle(50%)',
+    display: 'block',
   }
 
   return (
-    <div style={{ flex: 1, minWidth: 0 }}>
+    <div style={{ flex: 1, minWidth: 0, width: '100%' }}>
+      <style>{'.lanbao-account-anchor{display:block;width:100%}'}</style>
       <Menu
+        className="lanbao-account-anchor"
         open={open}
         side="top"
         portal
@@ -116,34 +146,30 @@ export function AccountLauncher({
           >
             {signedIn
               ? (
-                <span
-                  aria-hidden="true"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flex: 'none',
-                    width: 24,
-                    height: 24,
-                    overflow: 'hidden',
-                    borderRadius: '50%',
-                    background: 'var(--dsw-alias-bg-skeleton, rgba(0, 0, 0, 0.06))',
-                    color: 'var(--dsw-alias-label-tertiary, inherit)',
-                    fontSize: 12,
-                    fontWeight: 600,
-                  }}
-                >
+                <span aria-hidden="true" style={avatarStyle}>
                   {avatar
-                    ? <img src={avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    ? <img src={avatar} alt="" style={avatarImageStyle} />
                     : avatarText(name)}
                 </span>
               )
               : <IconUserOutlineRegular size={16} />}
             {wide && (
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {initializing ? '…' : signedIn ? name : busy ? '登录中…' : '登录'}
+              <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1, lineHeight: 1.3 }}>
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 13, fontWeight: 600 }}>
+                  {initializing ? '…' : signedIn ? name : busy ? '登录中…' : '登录企业账号'}
+                </span>
+                {signedIn && user?.dept_name ? (
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 11.5, color: 'var(--dsw-alias-label-tertiary, inherit)' }}>
+                    {user.dept_name}
+                  </span>
+                ) : null}
               </span>
             )}
+            {wide && signedIn ? (
+              <span aria-hidden="true" style={{ display: 'flex', flex: 'none', marginLeft: 'auto', color: 'var(--dsw-alias-label-tertiary, inherit)' }}>
+                <IconChevronDownOutlineMedium size={14} />
+              </span>
+            ) : null}
           </button>
         )}
         items={items}

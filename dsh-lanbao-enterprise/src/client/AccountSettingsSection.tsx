@@ -34,8 +34,8 @@ const avatarStyle = {
   alignItems: 'center',
   justifyContent: 'center',
   flex: 'none',
-  width: 32,
-  height: 32,
+  width: 30,
+  height: 30,
   overflow: 'hidden',
   borderRadius: '50%',
   background: 'var(--dsw-alias-bg-skeleton, rgba(0, 0, 0, 0.06))',
@@ -48,6 +48,9 @@ const avatarImageStyle = {
   width: '100%',
   height: '100%',
   objectFit: 'cover',
+  objectPosition: 'center',
+  borderRadius: '50%',
+  clipPath: 'circle(50%)',
   display: 'block',
 } as const
 
