@@ -550,7 +550,12 @@ export function apply(ctx: Context, config: Config = {}): void {
         return
       }
       if (request.method === 'GET' && path.startsWith(`${PREFIX}/avatar/`)) {
-        const ref = decodeURIComponent(path.slice(`${PREFIX}/avatar/`.length))
+        let ref = ''
+        try {
+          ref = decodeURIComponent(path.slice(`${PREFIX}/avatar/`.length))
+        } catch {
+          // 非法编码按不存在处理
+        }
         if (!/^[A-Za-z0-9_-]{1,64}$/.test(ref)) {
           sendJson(response, 404, { ok: false, error: '头像不存在' })
           return
