@@ -136,6 +136,8 @@ export function useEnterpriseSession(): EnterpriseSession {
       setError(result.error || '退出失败')
       return
     }
+    // CAS 会话在系统浏览器里，必须让浏览器也访问一次注销接口，否则下次登录会自动复用 SSO。
+    if (result.sso_logout_url) window.open(result.sso_logout_url, '_blank', 'noopener')
     const next = { loggedIn: false, admin_url: status.admin_url }
     cachedStatus = next
     setStatus(next)

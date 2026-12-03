@@ -354,19 +354,21 @@ function createApi(ctx: Context, base: string) {
 
   async function logout(): Promise<Record<string, unknown>> {
     const token = await getToken()
-    if (token) {
-      try {
-        await fetch(`${base}/api/v1/auth/logout`, {
-          headers: { authorization: `Bearer ${token}` },
-          redirect: 'manual',
-        })
-      } catch {
-        // 服务端不可达时仍然清本地凭据
-      }
+    let ssoLogoutUrl: string | undefined
+    try {
+      const headers: Record<string, string> = { accept: 'application/json' }
+      if (token) headers.authorization = `Bearer ${token}`
+      const result = await fetchJson<{ ok?: boolean; sso_logout_url?: string }>(
+        `${base}/api/v1/auth/logout?format=json`,
+        { headers, cache: 'no-store' },
+      )
+      if (typeof result.body.sso_logout_url === 'string') ssoLogoutUrl = result.body.sso_logout_url
+    } catch {
+      // 服务端不可达时仍然清本地凭据
     }
     const store = credentials()
     if (store) await store.unset(TOKEN_REF)
-    return { ok: true }
+    return { ok: true, sso_logout_url: ssoLogoutUrl }
   }
 
   async function refresh(): Promise<Record<string, unknown>> {

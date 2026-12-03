@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { Button, IconRightUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
 import { avatarSrc } from './api.ts'
 import { useEnterpriseSession } from './useEnterpriseSession.ts'
 
@@ -142,12 +142,6 @@ export function AccountSettingsSection() {
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {user?.is_admin && status.admin_url ? (
-            <Button variant="outline" onClick={() => { window.open(status.admin_url, '_blank', 'noopener,noreferrer') }}>
-              管理后台
-              <IconRightUpOutlineRegular size={12} />
-            </Button>
-          ) : null}
           <Button variant="outline" disabled={busy} onClick={() => { fileRef.current?.click() }}>
             {uploading ? '上传中…' : '更换头像'}
           </Button>

@@ -74,9 +74,9 @@ export async function pollLogin(pollToken: string): Promise<LoginPoll> {
   }
 }
 
-export async function logout(): Promise<{ ok: boolean; error?: string }> {
+export async function logout(): Promise<{ ok: boolean; error?: string; sso_logout_url?: string }> {
   try {
-    return await jsonFetch<{ ok: boolean; error?: string }>('/lanbao-enterprise/logout', { method: 'POST' })
+    return await jsonFetch<{ ok: boolean; error?: string; sso_logout_url?: string }>('/lanbao-enterprise/logout', { method: 'POST' })
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : String(error) }
   }
