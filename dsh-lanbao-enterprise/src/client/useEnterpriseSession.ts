@@ -10,6 +10,7 @@ import {
   pollLogin,
   refresh as refreshRequest,
   startLogin,
+  uploadAvatar as uploadAvatarRequest,
   type EnterpriseStatus,
 } from './api.ts'
 import { notifyStatusChanged, onStatusChanged } from './statusBus.ts'
@@ -17,8 +18,21 @@ import { notifyStatusChanged, onStatusChanged } from './statusBus.ts'
 const POLL_INTERVAL_MS = 2000
 const MAX_POLLS = 150
 
+const AVATAR_ERRORS: Record<string, string> = {
+  avatar_storage_not_configured: '头像存储未配置',
+  avatar_too_large: '头像不能超过 2MB',
+  unsupported_avatar_type: '头像仅支持 PNG、JPEG 或 WebP',
+  avatar_upload_failed: '头像上传失败，请稍后重试',
+  empty_avatar: '头像文件为空',
+}
+
+/** 多个入口共用最近一次状态，避免设置页挂载时先闪一下未登录。 */
+let cachedStatus: EnterpriseStatus | null = null
+
 export interface EnterpriseSession {
   status: EnterpriseStatus
+  /** 首次状态查询尚未完成；此时不要展示登录按钮。 */
+  initializing: boolean
   /** 有登录/退出/刷新操作正在进行。 */
   busy: boolean
   /** 最近一次操作的错误；调用方展示后应 clearError。 */
@@ -29,13 +43,16 @@ export interface EnterpriseSession {
   /** 发起登录：打开系统浏览器并轮询结果。 */
   login: () => Promise<void>
   logout: () => Promise<void>
-  /** 重新拉取 bootstrap 并写入模型配置。 */
-  refreshModels: () => Promise<void>
+  /** 后台重新拉取 bootstrap 并写入模型配置；失败不打扰用户。 */
+  refreshModelsSilently: () => Promise<void>
+  /** 上传头像；成功后刷新账号状态。 */
+  uploadAvatar: (file: File) => Promise<boolean>
   clearError: () => void
 }
 
 export function useEnterpriseSession(): EnterpriseSession {
-  const [status, setStatus] = useState<EnterpriseStatus>({ loggedIn: false })
+  const [status, setStatus] = useState<EnterpriseStatus>(cachedStatus ?? { loggedIn: false })
+  const [initializing, setInitializing] = useState(cachedStatus === null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [authUrl, setAuthUrl] = useState<string | null>(null)
@@ -51,7 +68,11 @@ export function useEnterpriseSession(): EnterpriseSession {
 
   const refreshStatus = useCallback(async (): Promise<void> => {
     const next = await fetchStatus()
-    if (mounted.current) setStatus(next)
+    cachedStatus = next
+    if (mounted.current) {
+      setStatus(next)
+      setInitializing(false)
+    }
   }, [])
 
   const poll = useCallback(async (pollToken: string, attempt: number): Promise<void> => {
@@ -115,31 +136,53 @@ export function useEnterpriseSession(): EnterpriseSession {
       setError(result.error || '退出失败')
       return
     }
-    setStatus(prev => ({ loggedIn: false, admin_url: prev.admin_url }))
+    const next = { loggedIn: false, admin_url: status.admin_url }
+    cachedStatus = next
+    setStatus(next)
     notifyStatusChanged()
   }
 
-  async function refreshModels(): Promise<void> {
+  async function refreshModelsSilently(): Promise<void> {
+    if (!cachedStatus?.loggedIn) return
+    try {
+      await refreshRequest()
+    } catch {
+      // 模型配置同步失败不打扰用户
+    }
+  }
+
+  async function uploadAvatar(file: File): Promise<boolean> {
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setError('头像仅支持 PNG、JPEG 或 WebP')
+      return false
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setError('头像不能超过 2MB')
+      return false
+    }
     setBusy(true)
     setError(null)
-    const result = await refreshRequest()
+    const result = await uploadAvatarRequest(file)
     setBusy(false)
     if (!result.ok) {
-      setError(result.error || '刷新失败')
-      return
+      setError(AVATAR_ERRORS[result.error ?? ''] ?? result.error ?? '头像上传失败')
+      return false
     }
     await refreshStatus()
+    return true
   }
 
   return {
     status,
+    initializing,
     busy,
     error,
     authUrl,
     refreshStatus,
     login,
     logout,
-    refreshModels,
+    refreshModelsSilently,
+    uploadAvatar,
     clearError: () => { setError(null) },
   }
 }

@@ -2,6 +2,8 @@
  * 设置里的「账号」区。
  * 以相同 section id 覆盖官方 DeepSeek 账号与余额页，展示企业身份与相关操作。
  */
+import { useEffect, useRef, useState } from 'react'
+import type { ChangeEvent } from 'react'
 import { Button, IconRightUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
 import { useEnterpriseSession } from './useEnterpriseSession.ts'
 
@@ -33,11 +35,19 @@ const avatarStyle = {
   flex: 'none',
   width: 32,
   height: 32,
+  overflow: 'hidden',
   borderRadius: '50%',
   background: 'var(--dsw-alias-bg-skeleton, rgba(0, 0, 0, 0.06))',
   color: 'var(--dsw-alias-label-tertiary, inherit)',
   fontSize: 14,
   fontWeight: 600,
+} as const
+
+const avatarImageStyle = {
+  width: '100%',
+  height: '100%',
+  objectFit: 'cover',
+  display: 'block',
 } as const
 
 /** 读取展示名首字符作为头像文字。 */
@@ -48,10 +58,43 @@ function avatarText(name: string): string {
 
 export function AccountSettingsSection() {
   const session = useEnterpriseSession()
-  const { status, busy, error, authUrl } = session
+  const { status, initializing, busy, error, authUrl } = session
   const user = status.user
   const signedIn = status.loggedIn === true && user !== undefined
   const name = user?.display_name || user?.username || ''
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [uploading, setUploading] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (status.loggedIn) void session.refreshModelsSilently()
+  }, [status.loggedIn])
+
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => { setNotice(null) }, 3000)
+    return () => { clearTimeout(timer) }
+  }, [notice])
+
+  async function handleFile(event: ChangeEvent<HTMLInputElement>): Promise<void> {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setUploading(true)
+    const ok = await session.uploadAvatar(file)
+    setUploading(false)
+    if (ok) setNotice('头像已更新')
+  }
+
+  if (initializing) {
+    return (
+      <section style={sectionStyle} aria-label="企业账号">
+        <div style={cardStyle}>
+          <span style={{ color: 'var(--dsw-alias-label-tertiary, inherit)' }}>正在读取账号状态…</span>
+        </div>
+      </section>
+    )
+  }
 
   if (!signedIn) {
     return (
@@ -82,7 +125,9 @@ export function AccountSettingsSection() {
     <section style={sectionStyle} aria-label="企业账号">
       <div style={cardStyle}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <span style={avatarStyle} aria-hidden="true">{avatarText(name)}</span>
+          <span style={avatarStyle} aria-hidden="true">
+            {user?.avatar_url ? <img src={user.avatar_url} alt="" style={avatarImageStyle} /> : avatarText(name)}
+          </span>
           <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
             <span style={{ fontSize: 14, fontWeight: 500 }}>{name}</span>
             <span style={{ color: 'var(--dsw-alias-label-tertiary, inherit)' }}>
@@ -98,9 +143,16 @@ export function AccountSettingsSection() {
               <IconRightUpOutlineRegular size={12} />
             </Button>
           ) : null}
-          <Button variant="outline" disabled={busy} onClick={() => { void session.refreshModels() }}>
-            刷新模型配置
+          <Button variant="outline" disabled={busy} onClick={() => { fileRef.current?.click() }}>
+            {uploading ? '上传中…' : '更换头像'}
           </Button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            style={{ display: 'none' }}
+            onChange={(event) => { void handleFile(event) }}
+          />
           <Button variant="outline" disabled={busy} onClick={() => { void session.logout() }}>
             退出登录
           </Button>
@@ -108,6 +160,9 @@ export function AccountSettingsSection() {
       </div>
       {error ? (
         <span role="status" style={{ color: 'var(--dsw-alias-label-error, #b42318)' }}>{error}</span>
+      ) : null}
+      {notice ? (
+        <span role="status" style={{ color: 'var(--dsw-alias-label-tertiary, inherit)' }}>{notice}</span>
       ) : null}
     </section>
   )

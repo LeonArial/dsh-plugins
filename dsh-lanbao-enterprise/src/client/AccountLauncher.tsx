@@ -41,7 +41,7 @@ export function AccountLauncher({
   openSettings,
 }: AccountLauncherProps) {
   const session = useEnterpriseSession()
-  const { status, busy } = session
+  const { status, busy, initializing } = session
   const [open, setOpen] = useState(false)
   const [hover, setHover] = useState(false)
   const [toast, setToast] = useState<{ seq: number; text: string } | null>(null)
@@ -72,7 +72,7 @@ export function AccountLauncher({
     { type: 'separator', id: 'separator' },
     signedIn
       ? { id: 'logout', label: '退出登录', danger: true, disabled: busy }
-      : { id: 'login', label: '登录企业账号', icon: <IconUserOutlineRegular size={14} />, disabled: busy },
+      : { id: 'login', label: '登录企业账号', icon: <IconUserOutlineRegular size={14} />, disabled: busy || initializing },
   ]
 
   const narrow = !wide
@@ -107,7 +107,7 @@ export function AccountLauncher({
             style={triggerStyle}
             aria-haspopup="menu"
             aria-expanded={open}
-            aria-label={signedIn ? `企业账号：${name}` : '登录企业账号'}
+            aria-label={initializing ? '正在读取账号状态' : signedIn ? `企业账号：${name}` : '登录企业账号'}
             onMouseEnter={() => { setHover(true) }}
             onMouseLeave={() => { setHover(false) }}
             onClick={() => { setOpen(value => !value) }}
@@ -123,6 +123,7 @@ export function AccountLauncher({
                     flex: 'none',
                     width: 24,
                     height: 24,
+                    overflow: 'hidden',
                     borderRadius: '50%',
                     background: 'var(--dsw-alias-bg-skeleton, rgba(0, 0, 0, 0.06))',
                     color: 'var(--dsw-alias-label-tertiary, inherit)',
@@ -130,13 +131,15 @@ export function AccountLauncher({
                     fontWeight: 600,
                   }}
                 >
-                  {avatarText(name)}
+                  {user?.avatar_url
+                    ? <img src={user.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    : avatarText(name)}
                 </span>
               )
               : <IconUserOutlineRegular size={16} />}
             {wide && (
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {signedIn ? name : busy ? '登录中…' : '登录'}
+                {initializing ? '…' : signedIn ? name : busy ? '登录中…' : '登录'}
               </span>
             )}
           </button>

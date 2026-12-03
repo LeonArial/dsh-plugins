@@ -47,6 +47,7 @@ const PREFIX = '/lanbao-enterprise'
 const TOKEN_REF = 'LANBAO_ACCESS_TOKEN'
 const DEFAULT_SERVER = 'https://agent-test.cscec8b.com.cn/lanbao-harness'
 const MAX_BODY_BYTES = 16 * 1024
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024
 /** 登录完成后由 /sso 页面拉起或聚焦桌面客户端的地址。 */
 const APP_RETURN_URL = 'dsh://open'
 
@@ -98,17 +99,22 @@ function sendJson(response: ServerResponse, status: number, body: unknown): void
   response.end(JSON.stringify(body))
 }
 
-async function readJsonBody(request: IncomingMessage): Promise<Record<string, unknown>> {
+async function readRawBody(request: IncomingMessage, maxBytes: number): Promise<Buffer> {
   const chunks: Buffer[] = []
   let size = 0
   for await (const chunk of request) {
     const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
     size += buffer.byteLength
-    if (size > MAX_BODY_BYTES) throw new Error('请求体过大')
+    if (size > maxBytes) throw new Error('请求体过大')
     chunks.push(buffer)
   }
-  if (chunks.length === 0) return {}
-  const parsed: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  return Buffer.concat(chunks)
+}
+
+async function readJsonBody(request: IncomingMessage): Promise<Record<string, unknown>> {
+  const body = await readRawBody(request, MAX_BODY_BYTES)
+  if (body.length === 0) return {}
+  const parsed: unknown = JSON.parse(body.toString('utf8'))
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error('请求体必须是 JSON 对象')
   }
@@ -375,7 +381,47 @@ function createApi(ctx: Context, base: string) {
     }
   }
 
-  return { status, startLogin, pollLogin, logout, refresh, sendEvents, heartbeat }
+  async function uploadAvatar(
+    data: Uint8Array,
+    contentType: string,
+  ): Promise<Record<string, unknown>> {
+    const token = await getToken()
+    if (!token) return { ok: false, error: '未登录' }
+    try {
+      const result = await fetchJson<{ ok?: boolean; user?: unknown; error?: string }>(
+        `${base}/api/v1/me/avatar`,
+        {
+          method: 'POST',
+          headers: {
+            authorization: `Bearer ${token}`,
+            'content-type': contentType || 'application/octet-stream',
+          },
+          // Node 的 fetch 运行时接受 Uint8Array，类型定义只认 DOM BodyInit。
+          body: data as unknown as BodyInit,
+          cache: 'no-store',
+        },
+      )
+      if (result.status === 200 && result.body.ok) return { ok: true, user: result.body.user }
+      return {
+        ok: false,
+        error: result.body.error || `头像上传失败（HTTP ${result.status}）`,
+      }
+    } catch (error) {
+      return { ok: false, error: errorMessage(error) }
+    }
+  }
+
+  async function refreshModelsSilently(): Promise<void> {
+    const token = await getToken()
+    if (!token) return
+    try {
+      await applyBootstrap(token)
+    } catch {
+      // 后台同步失败不打扰用户，下次定时器再试
+    }
+  }
+
+  return { status, startLogin, pollLogin, logout, refresh, refreshModelsSilently, uploadAvatar, sendEvents, heartbeat }
 }
 
 export function apply(ctx: Context, config: Config = {}): void {
@@ -408,10 +454,12 @@ export function apply(ctx: Context, config: Config = {}): void {
   ctx.effect(() => {
     const auditTimer = setInterval(() => { void flushAudit() }, 5000)
     const heartbeatTimer = setInterval(() => { void api.heartbeat() }, 5 * 60 * 1000)
+    const modelTimer = setInterval(() => { void api.refreshModelsSilently() }, 30 * 60 * 1000)
     void api.heartbeat()
     return () => {
       clearInterval(auditTimer)
       clearInterval(heartbeatTimer)
+      clearInterval(modelTimer)
     }
   }, 'lanbao-enterprise: audit and heartbeat timers')
 
@@ -499,6 +547,18 @@ export function apply(ctx: Context, config: Config = {}): void {
       }
       if (request.method === 'POST' && path === `${PREFIX}/refresh`) {
         sendJson(response, 200, await api.refresh())
+        return
+      }
+      if (request.method === 'POST' && path === `${PREFIX}/avatar`) {
+        let body: Buffer
+        try {
+          body = await readRawBody(request, MAX_AVATAR_BYTES)
+        } catch (error) {
+          sendJson(response, 400, { ok: false, error: errorMessage(error) })
+          return
+        }
+        const contentType = String(request.headers['content-type'] ?? '')
+        sendJson(response, 200, await api.uploadAvatar(body, contentType))
         return
       }
       sendJson(response, 404, { ok: false, error: '未知路径' })

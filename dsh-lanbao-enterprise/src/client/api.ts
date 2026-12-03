@@ -4,6 +4,7 @@ export interface EnterpriseUser {
   dept_name?: string
   roles?: string[]
   is_admin?: boolean
+  avatar_url?: string
 }
 
 export interface EnterpriseStatus {
@@ -75,6 +76,18 @@ export async function logout(): Promise<{ ok: boolean; error?: string }> {
 export async function refresh(): Promise<{ ok: boolean; error?: string }> {
   try {
     return await jsonFetch<{ ok: boolean; error?: string }>('/lanbao-enterprise/refresh', { method: 'POST' })
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) }
+  }
+}
+
+export async function uploadAvatar(file: File): Promise<{ ok: boolean; user?: EnterpriseUser; error?: string }> {
+  try {
+    return await jsonFetch<{ ok: boolean; user?: EnterpriseUser; error?: string }>('/lanbao-enterprise/avatar', {
+      method: 'POST',
+      headers: { 'content-type': file.type },
+      body: await file.arrayBuffer(),
+    })
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : String(error) }
   }
