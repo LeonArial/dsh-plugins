@@ -6,6 +6,12 @@
   name: '@deepseek-ai/dsh-client-ui-settings-account'
   disabled: true
 
+# 账号通知依赖官方账号插件的设置/侧栏插槽；官方账号插件停用后它只会一直等待激活，
+# 内置插件页会报「未能完成同步」，一并停用。
+- id: ui-account-notifications
+  name: '@deepseek-ai/dsh-client-ui-account-notifications'
+  disabled: true
+
 # 插入蓝宝企业插件。宿主半边注册本地登录/状态路由，浏览器半边接管账号入口与设置账号区。
 - insert:
     - id: lanbao-enterprise
