@@ -215,6 +215,8 @@ function createApi(ctx: Context, base: string) {
           baseURL: gateway.base_url,
           apiKeyEnv: gateway.api_key_env,
           models: gateway.models,
+          // LiteLLM 会按“输入 + max_tokens”校验上下文；客户端不带时用它兜底。
+          defaultMaxTokens: 8192,
         },
       },
     })
