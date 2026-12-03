@@ -549,6 +549,31 @@ export function apply(ctx: Context, config: Config = {}): void {
         sendJson(response, 200, await api.refresh())
         return
       }
+      if (request.method === 'GET' && path.startsWith(`${PREFIX}/avatar/`)) {
+        const ref = decodeURIComponent(path.slice(`${PREFIX}/avatar/`.length))
+        if (!/^[A-Za-z0-9_-]{1,64}$/.test(ref)) {
+          sendJson(response, 404, { ok: false, error: '头像不存在' })
+          return
+        }
+        try {
+          const upstream = await fetch(`${base}/api/v1/avatars/${ref}${url.search}`, { cache: 'no-store' })
+          if (!upstream.ok) {
+            response.writeHead(upstream.status, { 'cache-control': 'no-store' })
+            response.end()
+            return
+          }
+          const data = Buffer.from(await upstream.arrayBuffer())
+          response.writeHead(200, {
+            'content-type': upstream.headers.get('content-type') ?? 'image/png',
+            'cache-control': 'public, max-age=86400',
+            'content-length': String(data.byteLength),
+          })
+          response.end(data)
+        } catch {
+          sendJson(response, 502, { ok: false, error: '头像加载失败' })
+        }
+        return
+      }
       if (request.method === 'POST' && path === `${PREFIX}/avatar`) {
         let body: Buffer
         try {

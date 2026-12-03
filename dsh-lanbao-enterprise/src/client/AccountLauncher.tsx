@@ -14,6 +14,7 @@ import {
   Toast,
 } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { MenuEntry } from '@deepseek-ai/dsh-client-ui-primitives'
+import { avatarSrc } from './api.ts'
 import { useEnterpriseSession } from './useEnterpriseSession.ts'
 
 /** 企业意见反馈表单地址，与品牌插件保持同一份问卷。 */
@@ -56,6 +57,7 @@ export function AccountLauncher({
   const user = status.user
   const signedIn = status.loggedIn === true && user !== undefined
   const name = user?.display_name || user?.username || ''
+  const avatar = avatarSrc(user?.avatar_url)
   const isAdmin = user?.is_admin === true
 
   const items: MenuEntry[] = [
@@ -131,8 +133,8 @@ export function AccountLauncher({
                     fontWeight: 600,
                   }}
                 >
-                  {user?.avatar_url
-                    ? <img src={user.avatar_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                  {avatar
+                    ? <img src={avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                     : avatarText(name)}
                 </span>
               )

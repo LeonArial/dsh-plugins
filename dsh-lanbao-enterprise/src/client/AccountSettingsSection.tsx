@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { Button, IconRightUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
+import { avatarSrc } from './api.ts'
 import { useEnterpriseSession } from './useEnterpriseSession.ts'
 
 const sectionStyle = {
@@ -62,6 +63,7 @@ export function AccountSettingsSection() {
   const user = status.user
   const signedIn = status.loggedIn === true && user !== undefined
   const name = user?.display_name || user?.username || ''
+  const avatar = avatarSrc(user?.avatar_url)
   const fileRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
@@ -126,7 +128,7 @@ export function AccountSettingsSection() {
       <div style={cardStyle}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
           <span style={avatarStyle} aria-hidden="true">
-            {user?.avatar_url ? <img src={user.avatar_url} alt="" style={avatarImageStyle} /> : avatarText(name)}
+            {avatar ? <img src={avatar} alt="" style={avatarImageStyle} /> : avatarText(name)}
           </span>
           <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
             <span style={{ fontSize: 14, fontWeight: 500 }}>{name}</span>

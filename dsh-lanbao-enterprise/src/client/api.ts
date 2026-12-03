@@ -32,6 +32,15 @@ export interface LoginPoll {
   warning?: string
 }
 
+/** 客户端不直接访问外部域名，头像走宿主本地代理。 */
+export function avatarSrc(url?: string): string | undefined {
+  if (!url) return undefined
+  const marker = '/api/v1/avatars/'
+  const index = url.indexOf(marker)
+  if (index < 0) return url
+  return `/lanbao-enterprise/avatar/${url.slice(index + marker.length)}`
+}
+
 async function jsonFetch<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, { cache: 'no-store', ...init })
   return await response.json() as T
