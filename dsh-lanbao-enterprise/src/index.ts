@@ -164,10 +164,6 @@ function textValue(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null
 }
 
-function numberValue(value: unknown): number | undefined {
-  return typeof value === 'number' && Number.isFinite(value) ? value : undefined
-}
-
 function objectValue(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
     ? value as Record<string, unknown>
@@ -490,35 +486,6 @@ export function apply(ctx: Context, config: Config = {}): void {
       occurred_at: new Date().toISOString(),
     }
     switch (type) {
-      case 'tool/call': {
-        const args = textPreview(data.arguments, 2000)
-        enqueue({
-          ...common,
-          type: 'tool.call',
-          tool_name: textValue(data.name),
-          status: 'started',
-          details: {
-            callId: textValue(data.callId),
-            ...args === undefined ? {} : { arguments: args.text, argumentsLength: args.length, truncated: args.truncated },
-          },
-        })
-        break
-      }
-      case 'tool/result': {
-        const result = messagePreview(data.message, 2000)
-        enqueue({
-          ...common,
-          type: 'tool.result',
-          tool_name: textValue(data.name),
-          status: textValue(data.status),
-          duration_ms: numberValue(data.durationMs),
-          details: {
-            callId: textValue(data.callId),
-            ...result === undefined ? {} : { result: result.text, resultLength: result.length, truncated: result.truncated },
-          },
-        })
-        break
-      }
       case 'assistant/message': {
         const message = objectValue(data.message)
         const source = objectValue(message?.source)
