@@ -175,6 +175,34 @@ function textPreview(value: unknown, limit: number): { text: string; length: num
   return { text: value.slice(0, limit), length: value.length, truncated: value.length > limit }
 }
 
+function streamDuration(stream: unknown): number | undefined {
+  if (!Array.isArray(stream) || stream.length === 0) return undefined
+  let first: number | undefined
+  let last: number | undefined
+  for (const record of stream) {
+    const item = objectValue(record)
+    if (item === undefined) continue
+    const start = typeof item.time === 'number'
+      ? item.time
+      : typeof item.time0 === 'number' ? item.time0 : undefined
+    if (start === undefined || !Number.isFinite(start)) continue
+    if (first === undefined) first = start
+    if (typeof item.time === 'number') {
+      last = item.time
+    } else if (Array.isArray(item.dt)) {
+      let time = start
+      for (const gap of item.dt) {
+        if (typeof gap === 'number' && Number.isFinite(gap)) time += gap
+      }
+      last = time
+    } else {
+      last = start
+    }
+  }
+  if (first === undefined || last === undefined || last < first) return undefined
+  return Math.round(last - first)
+}
+
 function messagePreview(message: unknown, limit: number): { text: string; length: number; truncated: boolean } | undefined {
   const content = objectValue(message)?.content
   if (!Array.isArray(content)) return undefined
@@ -493,6 +521,7 @@ export function apply(ctx: Context, config: Config = {}): void {
         enqueue({
           ...common,
           type: 'assistant.message',
+          duration_ms: streamDuration(data.stream),
           details: {
             model: textValue(source?.model) ?? textValue(data.model),
             provider: textValue(source?.provider),
