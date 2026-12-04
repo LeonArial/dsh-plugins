@@ -172,11 +172,6 @@ function objectValue(value: unknown): Record<string, unknown> | undefined {
     : undefined
 }
 
-function textPreview(value: unknown, limit: number): { text: string; length: number; truncated: boolean } | undefined {
-  if (typeof value !== 'string' || value.length === 0) return undefined
-  return { text: value.slice(0, limit), length: value.length, truncated: value.length > limit }
-}
-
 function streamDuration(stream: unknown): number | undefined {
   if (!Array.isArray(stream) || stream.length === 0) return undefined
   let first: number | undefined
@@ -204,18 +199,6 @@ function streamDuration(stream: unknown): number | undefined {
   if (first === undefined || last === undefined || last < first) return undefined
   return Math.round(last - first)
 }
-
-function messagePreview(message: unknown, limit: number): { text: string; length: number; truncated: boolean } | undefined {
-  const content = objectValue(message)?.content
-  if (!Array.isArray(content)) return undefined
-  const parts: string[] = []
-  for (const block of content) {
-    const item = objectValue(block)
-    if (item?.type === 'text' && typeof item.text === 'string') parts.push(item.text)
-  }
-  return textPreview(parts.join('\n'), limit)
-}
-
 
 function createApi(ctx: Context, base: string) {
   const credentials = () => ctx.get('credentials') as CredentialsService | undefined
@@ -528,7 +511,6 @@ export function apply(ctx: Context, config: Config = {}): void {
       case 'assistant/message': {
         const message = objectValue(data.message)
         const source = objectValue(message?.source)
-        const reply = messagePreview(message, 4000)
         const startedAt = turnKey === undefined ? undefined : turnStartedAt.get(turnKey)
         const now = typeof event.time === 'number' ? event.time : Date.now()
         const elapsed = startedAt === undefined ? undefined : Math.max(0, now - startedAt)
@@ -538,7 +520,6 @@ export function apply(ctx: Context, config: Config = {}): void {
           provider: textValue(source?.provider),
           usage: data.usage,
           duration_ms: elapsed ?? streamDuration(data.stream),
-          ...reply === undefined ? {} : { text: reply.text, text_length: reply.length, text_truncated: reply.truncated },
         })
         break
       }
