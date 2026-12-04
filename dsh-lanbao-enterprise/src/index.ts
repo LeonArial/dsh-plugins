@@ -168,6 +168,28 @@ function numberValue(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined
 }
 
+function objectValue(value: unknown): Record<string, unknown> | undefined {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : undefined
+}
+
+function textPreview(value: unknown, limit: number): { text: string; length: number; truncated: boolean } | undefined {
+  if (typeof value !== 'string' || value.length === 0) return undefined
+  return { text: value.slice(0, limit), length: value.length, truncated: value.length > limit }
+}
+
+function messagePreview(message: unknown, limit: number): { text: string; length: number; truncated: boolean } | undefined {
+  const content = objectValue(message)?.content
+  if (!Array.isArray(content)) return undefined
+  const parts: string[] = []
+  for (const block of content) {
+    const item = objectValue(block)
+    if (item?.type === 'text' && typeof item.text === 'string') parts.push(item.text)
+  }
+  return textPreview(parts.join('\n'), limit)
+}
+
 function contentLength(value: unknown): number {
   if (typeof value === 'string') return value.length
   if (value && typeof value === 'object') {
@@ -479,21 +501,51 @@ export function apply(ctx: Context, config: Config = {}): void {
       occurred_at: new Date().toISOString(),
     }
     switch (type) {
-      case 'tool/call':
-        enqueue({ ...common, type: 'tool.call', tool_name: textValue(data.name), status: 'started', details: { callId: textValue(data.callId) } })
+      case 'tool/call': {
+        const args = textPreview(data.arguments, 2000)
+        enqueue({
+          ...common,
+          type: 'tool.call',
+          tool_name: textValue(data.name),
+          status: 'started',
+          details: {
+            callId: textValue(data.callId),
+            ...args === undefined ? {} : { arguments: args.text, argumentsLength: args.length, truncated: args.truncated },
+          },
+        })
         break
-      case 'tool/result':
-        enqueue({ ...common, type: 'tool.result', tool_name: textValue(data.name), status: textValue(data.status), duration_ms: numberValue(data.durationMs), details: { callId: textValue(data.callId) } })
+      }
+      case 'tool/result': {
+        const result = messagePreview(data.message, 2000)
+        enqueue({
+          ...common,
+          type: 'tool.result',
+          tool_name: textValue(data.name),
+          status: textValue(data.status),
+          duration_ms: numberValue(data.durationMs),
+          details: {
+            callId: textValue(data.callId),
+            ...result === undefined ? {} : { result: result.text, resultLength: result.length, truncated: result.truncated },
+          },
+        })
         break
-      case 'assistant/message':
-        enqueue({ ...common, type: 'assistant.message', details: { usage: data.usage, model: textValue(data.model) } })
+      }
+      case 'assistant/message': {
+        const message = objectValue(data.message)
+        const source = objectValue(message?.source)
+        const reply = messagePreview(message, 4000)
+        enqueue({
+          ...common,
+          type: 'assistant.message',
+          details: {
+            model: textValue(source?.model) ?? textValue(data.model),
+            provider: textValue(source?.provider),
+            usage: data.usage,
+            ...reply === undefined ? {} : { text: reply.text, textLength: reply.length, textTruncated: reply.truncated },
+          },
+        })
         break
-      case 'turn/start':
-        enqueue({ ...common, type: 'turn.start', details: { turn: numberValue(data.turn) } })
-        break
-      case 'turn/end':
-        enqueue({ ...common, type: 'turn.end', details: { turn: numberValue(data.turn) } })
-        break
+      }
       case 'user/message':
         enqueue({ ...common, type: 'user.message', details: { length: contentLength(data.message ?? data.content) } })
         break
