@@ -283,7 +283,7 @@ function createApi(ctx: Context, base: string) {
     const token = await getToken()
     if (!token) return false
     try {
-      const result = await fetchJson<{ ok?: boolean }>(`${base}/api/v1/events`, {
+      const result = await fetchJson<{ ok?: boolean }>(`${base}/api/v1/usage/events`, {
         method: 'POST',
         headers: {
           authorization: `Bearer ${token}`,
@@ -468,19 +468,19 @@ function createApi(ctx: Context, base: string) {
 export function apply(ctx: Context, config: Config = {}): void {
   const base = (config.serverBaseUrl || DEFAULT_SERVER).replace(/\/+$/, '')
   const api = createApi(ctx, base)
-  const auditQueue: Record<string, unknown>[] = []
+  const eventQueue: Record<string, unknown>[] = []
   const turnStartedAt = new Map<string, number>()
   let flushing = false
 
-  async function flushAudit(): Promise<void> {
-    if (flushing || auditQueue.length === 0) return
+  async function flushEvents(): Promise<void> {
+    if (flushing || eventQueue.length === 0) return
     flushing = true
-    const batch = auditQueue.splice(0, Math.min(auditQueue.length, 100))
+    const batch = eventQueue.splice(0, Math.min(eventQueue.length, 100))
     try {
       const sent = await api.sendEvents(batch)
       if (!sent) {
-        auditQueue.unshift(...batch)
-        if (auditQueue.length > 500) auditQueue.splice(0, auditQueue.length - 500)
+        eventQueue.unshift(...batch)
+        if (eventQueue.length > 500) eventQueue.splice(0, eventQueue.length - 500)
       }
     } finally {
       flushing = false
@@ -488,13 +488,13 @@ export function apply(ctx: Context, config: Config = {}): void {
   }
 
   function enqueue(event: Record<string, unknown>): void {
-    auditQueue.push(event)
-    if (auditQueue.length > 500) auditQueue.splice(0, auditQueue.length - 500)
-    if (auditQueue.length >= 50) void flushAudit()
+    eventQueue.push(event)
+    if (eventQueue.length > 500) eventQueue.splice(0, eventQueue.length - 500)
+    if (eventQueue.length >= 50) void flushEvents()
   }
 
   ctx.effect(() => {
-    const auditTimer = setInterval(() => { void flushAudit() }, 5000)
+    const auditTimer = setInterval(() => { void flushEvents() }, 5000)
     const heartbeatTimer = setInterval(() => { void api.heartbeat() }, 5 * 60 * 1000)
     const modelTimer = setInterval(() => { void api.refreshModelsSilently() }, 30 * 60 * 1000)
     void api.heartbeat()
@@ -503,7 +503,7 @@ export function apply(ctx: Context, config: Config = {}): void {
       clearInterval(heartbeatTimer)
       clearInterval(modelTimer)
     }
-  }, 'lanbao-enterprise: audit and heartbeat timers')
+  }, 'lanbao-enterprise: usage and heartbeat timers')
 
   ctx.effect(() => ctx.on('session/event', (session, event) => {
     const type = event.type
@@ -534,19 +534,16 @@ export function apply(ctx: Context, config: Config = {}): void {
         const elapsed = startedAt === undefined ? undefined : Math.max(0, now - startedAt)
         enqueue({
           ...common,
-          type: 'assistant.message',
+          model: textValue(source?.model) ?? textValue(data.model),
+          provider: textValue(source?.provider),
+          usage: data.usage,
           duration_ms: elapsed ?? streamDuration(data.stream),
-          details: {
-            model: textValue(source?.model) ?? textValue(data.model),
-            provider: textValue(source?.provider),
-            usage: data.usage,
-            ...reply === undefined ? {} : { text: reply.text, textLength: reply.length, textTruncated: reply.truncated },
-          },
+          ...reply === undefined ? {} : { text: reply.text, text_length: reply.length, text_truncated: reply.truncated },
         })
         break
       }
     }
-  }), 'lanbao-enterprise: session audit')
+  }), 'lanbao-enterprise: session usage')
 
   ctx.effect(() => ctx.on('llm-pi-ai/request-headers', (request, headers, next) => {
     const sessionId = sanitizeSessionId(request.sessionId)
