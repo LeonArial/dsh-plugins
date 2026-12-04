@@ -23,6 +23,8 @@ interface AuditSession {
 interface AuditEventEnvelope {
   type?: string
   data?: Record<string, unknown>
+  /** Session event timestamp in epoch milliseconds. */
+  time?: number
 }
 
 declare module '@deepseek-ai/cordis' {
@@ -467,6 +469,7 @@ export function apply(ctx: Context, config: Config = {}): void {
   const base = (config.serverBaseUrl || DEFAULT_SERVER).replace(/\/+$/, '')
   const api = createApi(ctx, base)
   const auditQueue: Record<string, unknown>[] = []
+  const turnStartedAt = new Map<string, number>()
   let flushing = false
 
   async function flushAudit(): Promise<void> {
@@ -513,15 +516,26 @@ export function apply(ctx: Context, config: Config = {}): void {
       session_id: sessionId,
       occurred_at: new Date().toISOString(),
     }
+    const turn = typeof data.turn === 'number' ? data.turn : undefined
+    const turnKey = turn === undefined ? undefined : `${sessionId}:${turn}`
     switch (type) {
+      case 'turn/start':
+        if (turnKey !== undefined) turnStartedAt.set(turnKey, typeof event.time === 'number' ? event.time : Date.now())
+        break
+      case 'turn/end':
+        if (turnKey !== undefined) turnStartedAt.delete(turnKey)
+        break
       case 'assistant/message': {
         const message = objectValue(data.message)
         const source = objectValue(message?.source)
         const reply = messagePreview(message, 4000)
+        const startedAt = turnKey === undefined ? undefined : turnStartedAt.get(turnKey)
+        const now = typeof event.time === 'number' ? event.time : Date.now()
+        const elapsed = startedAt === undefined ? undefined : Math.max(0, now - startedAt)
         enqueue({
           ...common,
           type: 'assistant.message',
-          duration_ms: streamDuration(data.stream),
+          duration_ms: elapsed ?? streamDuration(data.stream),
           details: {
             model: textValue(source?.model) ?? textValue(data.model),
             provider: textValue(source?.provider),
