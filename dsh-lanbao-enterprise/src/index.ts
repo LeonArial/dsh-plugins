@@ -190,17 +190,6 @@ function messagePreview(message: unknown, limit: number): { text: string; length
   return textPreview(parts.join('\n'), limit)
 }
 
-function contentLength(value: unknown): number {
-  if (typeof value === 'string') return value.length
-  if (value && typeof value === 'object') {
-    try {
-      return JSON.stringify(value).length
-    } catch {
-      return 0
-    }
-  }
-  return 0
-}
 
 function createApi(ctx: Context, base: string) {
   const credentials = () => ctx.get('credentials') as CredentialsService | undefined
@@ -546,9 +535,6 @@ export function apply(ctx: Context, config: Config = {}): void {
         })
         break
       }
-      case 'user/message':
-        enqueue({ ...common, type: 'user.message', details: { length: contentLength(data.message ?? data.content) } })
-        break
     }
   }), 'lanbao-enterprise: session audit')
 
