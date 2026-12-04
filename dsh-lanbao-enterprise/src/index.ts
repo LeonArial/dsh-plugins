@@ -242,10 +242,10 @@ function createApi(ctx: Context, base: string) {
     })
   }
 
-  async function registerDevice(token: string): Promise<void> {
+  async function registerDevice(token: string): Promise<number | null> {
     try {
       const id = await deviceId()
-      await fetchJson(`${base}/api/v1/devices/register`, {
+      const result = await fetchJson(`${base}/api/v1/devices/register`, {
         method: 'POST',
         headers: {
           authorization: `Bearer ${token}`,
@@ -257,8 +257,10 @@ function createApi(ctx: Context, base: string) {
           app_version: process.env.DSH_CLIENT_VERSION ?? 'unknown',
         }),
       })
+      return result.status
     } catch {
-      // 设备注册失败不影响登录
+      // 网络异常不影响登录
+      return null
     }
   }
 
@@ -295,7 +297,8 @@ function createApi(ctx: Context, base: string) {
         body: JSON.stringify({ device_id: id }),
         cache: 'no-store',
       })
-      if (result.status === 401) {
+      if (result.status === 401 || result.status === 403) {
+        // 会话失效或设备被停用，都清掉本地凭据。
         const store = credentials()
         if (store) await store.unset(TOKEN_REF)
       }
@@ -364,9 +367,17 @@ function createApi(ctx: Context, base: string) {
       let warning: string | undefined
       try {
         await applyBootstrap(token)
-        await registerDevice(token)
       } catch (error) {
         warning = `模型配置失败：${errorMessage(error)}`
+      }
+      const registration = await registerDevice(token)
+      if (registration === 403) {
+        await store.unset(TOKEN_REF)
+        return { status: 'error', error: '设备已停用，请联系管理员' }
+      }
+      if (registration === 401) {
+        await store.unset(TOKEN_REF)
+        return { status: 'error', error: '登录已失效，请重新登录' }
       }
       return { status: 'done', user: result.body.user, warning }
     } catch (error) {
