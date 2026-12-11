@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import type { BridgeStatus, PendingItem } from './api.ts'
-import { fetchDetailUrl, fetchPending } from './api.ts'
+import { fetchDetailUrl, fetchPending, processAffair } from './api.ts'
 import {
   catalogSystems,
   categoriesOf,
@@ -38,6 +38,7 @@ export function WorkbenchPage(_props: PropsRuntime<'main'>) {
   const [pendingError, setPendingError] = useState<string | null>(null)
   const [pendingErrorCode, setPendingErrorCode] = useState<string | null>(null)
   const [openingId, setOpeningId] = useState<string | null>(null)
+  const [processingId, setProcessingId] = useState<string | null>(null)
   const [pendingHasMore, setPendingHasMore] = useState(false)
   const [wizardOpen, setWizardOpen] = useState(false)
 
@@ -144,6 +145,25 @@ export function WorkbenchPage(_props: PropsRuntime<'main'>) {
     }
   }
 
+  async function processPending(item: PendingItem) {
+    if (processingId) return
+    const confirmed = window.confirm(`确认将「${item.title}」标记为已阅？\n\n此操作会提交到 OA，可能将单据从待办中移除。`)
+    if (!confirmed) return
+
+    setProcessingId(item.affairId)
+    try {
+      const result = await processAffair(item.affairId, 'read')
+      if (result.ok) {
+        showToast('已提交“已阅”，正在刷新待办')
+        await refreshPending(true)
+      } else {
+        showToast(result.error ? `处理失败：${result.error}` : '处理失败')
+      }
+    } finally {
+      if (alive.current) setProcessingId(null)
+    }
+  }
+
   function clearRecentEntries() {
     setRecent(clearRecent())
     showToast('最近打开已清空')
@@ -179,9 +199,11 @@ export function WorkbenchPage(_props: PropsRuntime<'main'>) {
         error={pendingError}
         errorCode={pendingErrorCode}
         openingId={openingId}
+        processingId={processingId}
         hasMore={pendingHasMore}
         onRefresh={(force) => { void refreshPending(force) }}
         onOpen={(item) => { void openPending(item) }}
+        onProcess={(item) => { void processPending(item) }}
       />
 
       <section className="lbw-catalog">

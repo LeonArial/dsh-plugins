@@ -84,6 +84,26 @@ export async function listAffairs(state = 'PENDING', pageNumber, pageSize) {
   }))
 }
 
+export async function readAffair(affairId, content = '') {
+  if (!affairId) throw new Error('缺少 affairId')
+  const payload = await request('/service/bpm/operation/read', {
+    method: 'POST',
+    body: {
+      affairId,
+      operationType: 'READ',
+      formData: {},
+      bpmOpinionDto: { opinion: 'READ', content: content || '' },
+      changeNodeRequestDtos: [],
+      evaluationRecordDtoList: [],
+      informAddSelectPeoples: '[]',
+    },
+  })
+  return {
+    affairId,
+    result: payload?.data?.content ?? payload?.data ?? null,
+  }
+}
+
 export async function getAffairUrl(affairId) {
   if (!affairId) throw new Error('缺少 affairId')
   const payload = await request(`/service/ctp-affair/affair-center/get-url-and-read/${encodeURIComponent(affairId)}`)

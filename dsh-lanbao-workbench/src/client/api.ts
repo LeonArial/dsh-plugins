@@ -100,3 +100,21 @@ export async function fetchDetailUrl(affairId: string): Promise<{ ok: boolean; u
     return { ok: false, code: 'bridge_down', error: error instanceof Error ? error.message : String(error) }
   }
 }
+
+export async function processAffair(
+  affairId: string,
+  action: 'read',
+  content = '',
+): Promise<{ ok: boolean; code?: string; error?: string }> {
+  try {
+    const response = await fetch('/lanbao-workbench/process', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ affairId, action, content, confirm: true }),
+      cache: 'no-store',
+    })
+    return await response.json() as { ok: boolean; code?: string; error?: string }
+  } catch (error) {
+    return { ok: false, code: 'bridge_down', error: error instanceof Error ? error.message : String(error) }
+  }
+}

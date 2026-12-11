@@ -1,4 +1,4 @@
-import { getAffairUrl, listAffairs } from './oa.js'
+import { getAffairUrl, listAffairs, readAffair } from './oa.js'
 
 const DEFAULT_BRIDGE = 'ws://127.0.0.1:28110/bridge'
 const KEEPALIVE_ALARM = 'lanbao-oa-helper-keepalive'
@@ -108,6 +108,8 @@ async function connect() {
         )
       } else if (message.tool === 'oa_get_affair_url') {
         data = await getAffairUrl(message.args?.affairId)
+      } else if (message.tool === 'oa_read_affair') {
+        data = await readAffair(message.args?.affairId, message.args?.content)
       } else {
         throw new Error('未知工具: ' + message.tool)
       }

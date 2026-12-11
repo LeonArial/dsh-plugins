@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "蓝宝 OA 助手",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "为蓝宝流程工作台提供 OA 登录态、实时待办与流程发起入口",
   "minimum_chrome_version": "116",
   "permissions": [

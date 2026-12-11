@@ -10,6 +10,7 @@ import {
   getAffairDetail,
   getBridgeStatus,
   listPending,
+  readAffair,
 } from './bridge.ts'
 import { startLocalBridge, stopLocalBridge } from './local-bridge.ts'
 
@@ -173,6 +174,51 @@ export function apply(ctx: Context): void {
           sendJson(response, 200, { ok: true, url: webUrl, affair: detail.affair })
         } catch (error) {
           sendJson(response, 200, { ok: false, ...errorPayload(error) })
+        }
+        return
+      }
+
+      if (request.method === 'POST' && path === `${PREFIX}/process`) {
+        let body: Record<string, unknown>
+        try {
+          body = await readJsonBody(request)
+        } catch (error) {
+          sendJson(response, 400, { ok: false, code: 'bad_request', error: error instanceof Error ? error.message : String(error) })
+          return
+        }
+
+        const affairId = typeof body.affairId === 'string' ? body.affairId.trim() : ''
+        const action = typeof body.action === 'string' ? body.action.trim() : 'read'
+        const content = typeof body.content === 'string' ? body.content : ''
+        if (!affairId) {
+          sendJson(response, 400, { ok: false, code: 'bad_request', error: '缺少 affairId' })
+          return
+        }
+        if (action !== 'read') {
+          sendJson(response, 400, { ok: false, code: 'unsupported_action', error: `暂不支持 action=${action}` })
+          return
+        }
+        if (body.confirm !== true) {
+          sendJson(response, 400, { ok: false, code: 'confirmation_required', error: '需要确认后才能处理' })
+          return
+        }
+
+        const status = getBridgeStatus()
+        if (!status.bridgeUp || !status.pluginConnected) {
+          sendJson(response, 200, {
+            ok: false,
+            code: status.bridgeUp ? 'extension_down' : 'bridge_down',
+            error: status.bridgeUp ? '浏览器扩展未连接' : '本机待办桥未连接',
+            status,
+          })
+          return
+        }
+
+        try {
+          const result = await readAffair(affairId, content)
+          sendJson(response, 200, { ok: true, ...result, status: getBridgeStatus() })
+        } catch (error) {
+          sendJson(response, 200, { ok: false, ...errorPayload(error), status: getBridgeStatus() })
         }
         return
       }

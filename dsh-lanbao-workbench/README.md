@@ -25,8 +25,9 @@
 
 - 待办列表：`oa_list_affairs`
 - 单据详情：`oa_get_affair_url`（`/service/ctp-affair/affair-center/get-url-and-read/{affairId}`）
+- 已阅：`oa_read_affair`（`/service/bpm/operation/read`，只用于知会/传阅类待办）
 - 桥只监听 `127.0.0.1`；配对令牌保存在 `~/.dsh/lanbao-workbench/bridge.json`（权限 600）
-- 只读：不提交、不审批、不保存草稿
+- 只读 + 已阅：不提交、不同意、不保存草稿；所有已阅操作都要求用户在前端确认
 
 ## 安装
 
@@ -74,7 +75,7 @@ CLI="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
 |---|---|
 | `manifest.json` | Manifest V3；权限仅 `storage`、`alarms` 和 OA/本机桥 host 权限 |
 | `background.js` | 连接本机桥、下发工具调用、心跳重连 |
-| `oa.js` | OA 只读接口：待办列表、单据详情地址 |
+| `oa.js` | OA 接口：待办列表、单据详情地址、已阅 |
 | `popup.html/js` | OA 助手弹窗：流程目录搜索、发起流程、打开待办/登录/设置 |
 | `options.html/js` | 桥地址 + 配对令牌、测试连接、状态 |
 | `catalog.json` | 与工作台同源的 135 条流程目录（构建时生成） |
@@ -83,7 +84,7 @@ CLI="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
 
 ## 工作台使用
 
-- **待办**：显示前 12 条；「刷新」立即拉取；页面可见时每 60 秒轮询；点「打开」取详情地址后在系统浏览器打开，失败回退 OA 待办页。数据来自 OA 待办接口（`/service/ctp-affair/affair-center/affair-selection-info-by-condition-data`），展示该账号全部待办。
+- **待办**：显示前 12 条；「刷新」立即拉取；页面可见时每 60 秒轮询；点「打开」取详情地址后在系统浏览器打开，失败回退 OA 待办页。点「已阅」会二次确认后调用 `/service/bpm/operation/read`，适用于知会/传阅类待办。数据来自 OA 待办接口（`/service/ctp-affair/affair-center/affair-selection-info-by-condition-data`），展示该账号全部待办。
 - **发起流程**：右上角按钮进入向导，四步选择系统、分类、流程、确认；点「打开办理」在系统浏览器打开官方表单。
 - **全局搜索**：搜索框跨三套系统模糊匹配，优先子串命中，其次按字符顺序匹配；支持空格分隔多关键词（如「财务 印章」）。搜索时不受当前 Tab/分类限制，清除后回到当前 Tab；OA 助手弹窗使用同一套规则。
 - **目录**：系统 Tab（OA 流程 72 / 快捷流程 4 / 工单服务 59）、分类、最近打开。
@@ -120,6 +121,7 @@ CLI="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
 | `/lanbao-workbench/status` | GET | 桥、扩展、配对信息 |
 | `/lanbao-workbench/pending?size=20&force=1` | GET | 待办列表（宿主缓存 20 秒） |
 | `/lanbao-workbench/detail` | POST `{ affairId }` | 单据详情地址 |
+| `/lanbao-workbench/process` | POST `{ affairId, action: 'read', confirm: true }` | 已阅（知会/传阅类） |
 
 ## 排障
 
@@ -135,7 +137,7 @@ CLI="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
 ## 已知限制
 
 - 实时待办只覆盖 OA；工单服务目前是目录启动器，不含 DOSM 待办。
-- 未接已办/已发数量、审批操作、提交/保存草稿。
+- 已接「已阅」；未接同意/不同意/提交/保存草稿/加签等审批操作。
 - 未做应用内右侧浏览器/iframe 打开，统一使用系统默认浏览器。
 - 打开待办详情会调用 OA 的 `get-url-and-read`，可能将该待办标记为已读（与在 OA 中点击一致）。
 - 本机桥端口固定 28110；端口被占用时待办不可用，目录不受影响。
