@@ -286,6 +286,13 @@ const CSS = `
 
 .lbw-todo-main { min-width: 0; flex: 1; }
 
+.lbw-todo-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
 .lbw-todo-title {
   font-size: 13px;
   font-weight: 550;

@@ -162,3 +162,27 @@ export async function getAffairDetail(affairId: string): Promise<AffairDetail> {
   }
   return { affair: { affairId, webUrl } }
 }
+
+export type ProcessResult = {
+  affairId: string
+  action: 'read'
+  result: unknown
+}
+
+export async function readAffair(affairId: string, content = ''): Promise<ProcessResult> {
+  let data: unknown
+  try {
+    data = await callExtensionTool('oa_read_affair', { affairId, content })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    throw new BridgeError(message, classifyError(message))
+  }
+
+  pendingCache = null
+  const record = data && typeof data === 'object' ? data as Record<string, unknown> : {}
+  return {
+    affairId,
+    action: 'read',
+    result: record.result ?? data,
+  }
+}

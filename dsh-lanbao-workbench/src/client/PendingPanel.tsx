@@ -10,9 +10,11 @@ type PendingPanelProps = {
   error: string | null
   errorCode: string | null
   openingId: string | null
+  processingId: string | null
   hasMore: boolean
   onRefresh: (force: boolean) => void
   onOpen: (item: PendingItem) => void
+  onProcess: (item: PendingItem) => void
 }
 
 const SUB_STATE_LABELS: Record<string, string> = {
@@ -48,7 +50,7 @@ function statusLabel(status: BridgeStatus | null): string {
 }
 
 export function PendingPanel(props: PendingPanelProps) {
-  const { status, items, loading, error, errorCode, openingId, hasMore, onRefresh, onOpen } = props
+  const { status, items, loading, error, errorCode, openingId, processingId, hasMore, onRefresh, onOpen, onProcess } = props
   const [copied, setCopied] = useState(false)
   const state = connectionState(status)
   const connected = state === 'ok'
@@ -182,14 +184,24 @@ export function PendingPanel(props: PendingPanelProps) {
                   {item.attachmentFlag && <span className="lbw-todo-attach" title="有附件">附件</span>}
                 </div>
               </div>
-              <button
-                type="button"
-                className="lbw-btn lbw-btn-small"
-                onClick={() => onOpen(item)}
-                disabled={openingId === item.affairId}
-              >
-                {openingId === item.affairId ? '打开中…' : '打开'}
-              </button>
+              <div className="lbw-todo-actions">
+                <button
+                  type="button"
+                  className="lbw-btn lbw-btn-small"
+                  onClick={() => onProcess(item)}
+                  disabled={processingId === item.affairId || openingId === item.affairId}
+                >
+                  {processingId === item.affairId ? '处理中…' : '已阅'}
+                </button>
+                <button
+                  type="button"
+                  className="lbw-btn lbw-btn-small"
+                  onClick={() => onOpen(item)}
+                  disabled={openingId === item.affairId || processingId === item.affairId}
+                >
+                  {openingId === item.affairId ? '打开中…' : '打开'}
+                </button>
+              </div>
             </li>
           ))}
         </ul>
