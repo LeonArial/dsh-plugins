@@ -34,5 +34,5 @@ pnpm build
 
 ## 兼容性
 
-- `engines.dsh` 限定 `>=0.2.2-rc.3 <0.2.3`。
+- `engines.dsh` 限定 `>=0.3.0-rc.1 <0.4.0`。
 - 升级 dsh 时重点核对：token 名、`data-*` 锚点、theme 服务 API。

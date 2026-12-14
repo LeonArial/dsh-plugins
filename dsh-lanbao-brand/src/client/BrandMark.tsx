@@ -74,15 +74,14 @@ export function LanbaoBrandMark({ size }: SidebarBrandMarkOwnerProps) {
 }
 
 /**
- * 欢迎页标题左侧的标志。沿用宿主传入的类名，保持该位置原有的颜色和排版。
- * @param props - 宿主给出的边长和定位类名。
+ * 欢迎页标题左侧的标志。
+ * @param props - 宿主给出的边长。
  * @returns 显示标志的元素。
  */
-export function LanbaoHeroMark({ size, className }: HeroBrandMarkOwnerProps) {
+export function LanbaoHeroMark({ size }: HeroBrandMarkOwnerProps) {
   return (
     <span
       aria-hidden="true"
-      className={className}
       data-lanbao-hero-mark=""
       style={{ position: 'relative', display: 'inline-block', width: size, height: size }}
     >

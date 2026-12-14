@@ -6,12 +6,15 @@
  * 避免影响用户内容和可能被复制、引用的文字。
  */
 
-/** 替换规则，长词必须排在前面，避免 "DeepSeek Harness" 被先拆成 "蓝宝 Harness"。 */
+/**
+ * 替换规则，长词必须排在前面，避免 "DeepSeek Harness" 被先拆成 "蓝宝 Harness"。
+ * 这里只改产品名和账号文案，不能做通用的 DeepSeek 替换：
+ * 模型名、提供方名里的 DeepSeek 是真实标识，改了会污染模型切换列表。
+ */
 const REPLACEMENTS: ReadonlyArray<readonly [RegExp, string]> = [
   [/DeepSeek\s+Harness/g, '蓝宝'],
   [/DeepSeek\s+Account/gi, '蓝宝账号'],
   [/DeepSeek\s*账号/g, '蓝宝账号'],
-  [/DeepSeek/g, '蓝宝'],
 ]
 
 /** 不进入的区域：用户内容、代码、输入控件。 */
