@@ -74,8 +74,9 @@ const CSS = `
 .lb-cap-field { display: grid; gap: 5px; min-width: 0; }
 .lb-cap-field > label, .lb-cap-field > span { font-size: 12px; color: var(--lb-cap-muted); }
 .lb-cap-field-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
-.lb-cap-input { display: flex; width: 100%; min-width: 0; }
-.lb-cap-form .lb-cap-input { height: 36px; border-radius: var(--dsw-radius-md, 10px); }
+.lb-cap-form .lb-cap-input { display: flex; width: 100%; min-width: 0; height: 36px; border-radius: var(--dsw-radius-md, 10px);
+  border: 1px solid var(--lb-cap-border); background: var(--dsw-alias-bg-layer-1, transparent); }
+.lb-cap-form .lb-cap-input:focus-within { border-color: var(--lb-cap-brand); }
 .lb-cap-form .lb-cap-input input { min-width: 0; font-size: 13px; }
 .lb-cap-textarea { display: block; width: 100%; min-width: 0; min-height: 84px; resize: vertical; padding: 9px 11px; border-radius: 10px;
   border: 1px solid var(--lb-cap-border); background: var(--dsw-alias-bg-layer-1, transparent); color: inherit; font: inherit; line-height: 1.5; outline: none; }
