@@ -1,13 +1,16 @@
 const STYLE_ID = 'lanbao-capabilities-styles'
 
 const CSS = `
-.lb-cap-root {
+.lb-cap-root,
+.lb-cap-modal.lb-cap-modal {
   --lb-cap-border: var(--dsw-alias-border-l1, rgba(120, 120, 120, 0.22));
   --lb-cap-border-strong: var(--dsw-alias-border-l2, rgba(120, 120, 120, 0.36));
   --lb-cap-surface: var(--dsw-alias-bg-layer-2, rgba(127, 127, 127, 0.08));
   --lb-cap-surface-soft: color-mix(in srgb, var(--lb-cap-surface) 55%, transparent);
   --lb-cap-muted: color-mix(in srgb, currentColor 60%, transparent);
   --lb-cap-brand: var(--dsw-alias-brand-primary, #0071e3);
+}
+.lb-cap-root {
   height: 100%;
   overflow: auto;
   padding: 28px 32px 56px;
@@ -17,7 +20,10 @@ const CSS = `
   font-size: 13px;
   line-height: 1.55;
 }
-.lb-cap-root *, .lb-cap-root *::before, .lb-cap-root *::after { box-sizing: border-box; }
+.lb-cap-root *, .lb-cap-root *::before, .lb-cap-root *::after,
+.lb-cap-modal.lb-cap-modal *, .lb-cap-modal.lb-cap-modal *::before, .lb-cap-modal.lb-cap-modal *::after {
+  box-sizing: border-box;
+}
 .lb-cap-inner { width: 100%; max-width: 1240px; margin: 0 auto; }
 .lb-cap-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
 .lb-cap-head h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 650; }
@@ -62,15 +68,18 @@ const CSS = `
 .lb-cap-status.is-bad .lb-cap-dot { background: #b03a2e; opacity: 1; }
 .lb-cap-empty { display: grid; place-items: center; gap: 12px; padding: 56px 16px; color: var(--lb-cap-muted); text-align: center; }
 .lb-cap-empty-actions { display: flex; align-items: center; gap: 10px; }
-.lb-cap-modal { width: min(620px, calc(100vw - 48px)); max-height: calc(100vh - 48px); }
-.lb-cap-modal.is-wide { width: min(780px, calc(100vw - 48px)); }
-.lb-cap-form { display: grid; gap: 14px; min-width: 0; max-width: none; max-height: min(62vh, 720px); overflow-y: auto; padding-right: 4px; }
-.lb-cap-field { display: grid; gap: 5px; }
-.lb-cap-field > label { font-size: 12px; color: var(--lb-cap-muted); }
-.lb-cap-field-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.lb-cap-input { width: 100%; }
-.lb-cap-textarea { width: 100%; min-height: 84px; resize: vertical; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--lb-cap-border);
-  background: transparent; color: inherit; font: inherit; line-height: 1.5; outline: none; }
+.lb-cap-modal.lb-cap-modal { width: min(620px, calc(100vw - 48px)); max-height: calc(100vh - 48px); }
+.lb-cap-modal.lb-cap-modal.is-wide { width: min(780px, calc(100vw - 48px)); }
+.lb-cap-form { display: grid; gap: 14px; min-width: 0; max-width: none; max-height: min(60vh, 700px); overflow-y: auto; overflow-x: hidden; padding-right: 4px; }
+.lb-cap-field { display: grid; gap: 5px; min-width: 0; }
+.lb-cap-field > label, .lb-cap-field > span { font-size: 12px; color: var(--lb-cap-muted); }
+.lb-cap-field-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.lb-cap-input { display: flex; width: 100%; min-width: 0; }
+.lb-cap-form .lb-cap-input { height: 36px; border-radius: var(--dsw-radius-md, 10px); }
+.lb-cap-form .lb-cap-input input { min-width: 0; font-size: 13px; }
+.lb-cap-textarea { display: block; width: 100%; min-width: 0; min-height: 84px; resize: vertical; padding: 9px 11px; border-radius: 10px;
+  border: 1px solid var(--lb-cap-border); background: var(--dsw-alias-bg-layer-1, transparent); color: inherit; font: inherit; line-height: 1.5; outline: none; }
+.lb-cap-textarea::placeholder { color: var(--lb-cap-muted); }
 .lb-cap-textarea:focus { border-color: var(--lb-cap-brand); }
 .lb-cap-textarea.is-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
 .lb-cap-form-error { padding: 8px 10px; border-radius: 8px; color: #b03a2e; background: color-mix(in srgb, #c0392b 9%, transparent); font-size: 12.5px; }
@@ -157,19 +166,21 @@ const CSS = `
 .lb-cap-md-check.is-done { background: var(--lb-cap-brand); border-color: var(--lb-cap-brand); }
 
 /* 编辑器布局 */
-.lb-cap-section { display: grid; gap: 10px; }
+.lb-cap-section { display: grid; gap: 10px; min-width: 0; }
 .lb-cap-section-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; font-size: 12px; font-weight: 600;
   color: var(--lb-cap-muted); letter-spacing: 0.04em; }
-.lb-cap-grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.lb-cap-grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; min-width: 0; }
+.lb-cap-grid-2 > * { min-width: 0; }
 .lb-cap-checks { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .lb-cap-check-row { display: flex; align-items: center; gap: 8px; }
 .lb-cap-md-preview { min-height: 260px; max-height: 420px; overflow-y: auto; padding: 16px 18px; border: 1px solid var(--lb-cap-border); border-radius: 10px; background: var(--lb-cap-surface-soft); }
 .lb-cap-file-editor { display: grid; gap: 10px; }
 .lb-cap-file-card { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--lb-cap-border); border-radius: 10px; background: var(--lb-cap-surface-soft); }
-.lb-cap-file-card-head { display: flex; align-items: center; gap: 8px; }
-.lb-cap-file-card-head .lb-cap-input { flex: 1; }
-.lb-cap-kv { display: grid; gap: 8px; }
-.lb-cap-kv-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 8px; align-items: center; }
+.lb-cap-file-card-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lb-cap-file-card-head .lb-cap-input { flex: 1; min-width: 0; }
+.lb-cap-kv { display: grid; gap: 8px; min-width: 0; }
+.lb-cap-kv-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 8px; align-items: center; min-width: 0; }
+.lb-cap-kv-row > * { min-width: 0; }
 .lb-cap-icon-btn { padding: 0 !important; width: 30px; min-width: 30px; justify-content: center; }
 .lb-cap-warn { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, #9a6700 30%, transparent);
   background: color-mix(in srgb, #9a6700 8%, transparent); font-size: 12.5px; color: inherit; }
