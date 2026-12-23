@@ -1,6 +1,6 @@
 /**
- * 技能·连接器面板：广场（AI Portal 的 SkillHub / MCP 目录）与本地管理。
- * 所有安装和管理状态仅保存在本机；本地新建与编辑直接注册到 dsh。
+ * 技能·连接器面板：广场（SkillHub / MCP 目录）与本地管理。
+ * 技能支持 SkillHub 风格详情、文件预览与结构化新建/编辑；连接器支持本地新建与状态管理。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
@@ -11,6 +11,7 @@ import {
   IconPlusOutlineRegular,
   IconRefreshOutlineRegular,
   IconSearchOutlineRegular,
+  IconSparkleRegular,
   IconTrashOutlineRegular,
   Input,
   Modal,
@@ -38,22 +39,46 @@ import {
   updateSkill,
   type CatalogMcp,
   type CatalogSkill,
+  type ExtraSkillFile,
   type McpInput,
   type McpStatus,
   type StoredMcp,
   type StoredSkill,
 } from './api.ts'
+import { KeyValueEditor, type KeyValueRow } from './KeyValueEditor.tsx'
+import { MarkdownView } from './Markdown.tsx'
+import { SkillDetailView, type SkillDetailTarget } from './SkillDetailView.tsx'
 import { installCapabilitiesStyles } from './styles.ts'
 import { useEnterpriseSession } from '../useEnterpriseSession.ts'
 
 type TopTab = 'skills' | 'connectors'
 type SubTab = 'plaza' | 'installed'
 
+const SKILL_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const SKILL_TEMPLATE = `## 适用场景
+-
+
+## 工作流程
+1.
+
+## 输出要求
+-
+
+## 注意事项
+-
+`
+
 interface SkillFormState {
   mode: 'create' | 'edit'
+  source?: 'hub' | 'local'
   name: string
   description: string
+  whenToUse: string
   instructions: string
+  modelInvocable: boolean
+  userInvocable: boolean
+  files: ExtraSkillFile[]
+  tab: 'edit' | 'preview'
   busy: boolean
   error: string | null
 }
@@ -66,10 +91,10 @@ interface McpFormState {
   description: string
   transport: 'streamable-http' | 'stdio'
   url: string
-  headersText: string
+  headerRows: KeyValueRow[]
   command: string
   argsText: string
-  envText: string
+  envRows: KeyValueRow[]
   cwd: string
   confirmed: boolean
   busy: boolean
@@ -85,25 +110,22 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-function parseLines(text: string, separator: ':' | '='): { ok: true; value: Record<string, string> } | { ok: false; error: string } {
+function recordToRows(map?: Record<string, string>): KeyValueRow[] {
+  return Object.entries(map ?? {}).map(([key, value]) => ({ key, value }))
+}
+
+function rowsToRecord(rows: KeyValueRow[], label: string): { ok: true; value: Record<string, string> } | { ok: false; error: string } {
   const value: Record<string, string> = {}
-  for (const raw of text.split('\n')) {
-    const line = raw.trim()
-    if (!line) continue
-    const index = line.indexOf(separator)
-    if (index <= 0) {
-      return { ok: false, error: `格式不正确：${line}` }
+  for (const row of rows) {
+    const key = row.key.trim()
+    const content = row.value.trim()
+    if (!key) {
+      if (content) return { ok: false, error: `${label}缺少名称` }
+      continue
     }
-    const key = line.slice(0, index).trim()
-    const content = line.slice(index + 1).trim()
-    if (!key) return { ok: false, error: `缺少名称：${line}` }
     value[key] = content
   }
   return { ok: true, value }
-}
-
-function mapLines(value: Record<string, string> | undefined, separator: ':' | '='): string {
-  return Object.entries(value ?? {}).map(([key, content]) => `${key}${separator === ':' ? ': ' : '='}${content}`).join('\n')
 }
 
 function statusView(status: McpStatus): { label: string; className: string } {
@@ -148,6 +170,7 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
   const [catalogError, setCatalogError] = useState<string | null>(null)
   const [catalogErrorCode, setCatalogErrorCode] = useState<string | null>(null)
   const [busyKey, setBusyKey] = useState<string | null>(null)
+  const [detailTarget, setDetailTarget] = useState<SkillDetailTarget | null>(null)
   const [skillForm, setSkillForm] = useState<SkillFormState | null>(null)
   const [mcpForm, setMcpForm] = useState<McpFormState | null>(null)
   const [toast, setToast] = useState<string | null>(null)
@@ -214,14 +237,12 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
     void loadCatalog()
   }, [loadInstalled, loadCatalog])
 
-  // 登录态变化后重新拉取广场目录。
   useEffect(() => {
     if (session.status.loggedIn) void loadCatalog()
   }, [session.status.loggedIn, loadCatalog])
 
-  // 连接状态来自 mcpManager，停留在连接器页时定时刷新。
   useEffect(() => {
-    if (tab !== 'connectors') return
+    if (tab !== 'connectors' || detailTarget !== null) return
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'hidden') return
       void fetchMcps().then((next) => {
@@ -229,7 +250,7 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
       }).catch(() => {})
     }, 3000)
     return () => { window.clearInterval(timer) }
-  }, [tab])
+  }, [tab, detailTarget])
 
   const runAction = useCallback(async (key: string, action: () => Promise<unknown>, successText?: string) => {
     setBusyKey(key)
@@ -311,7 +332,10 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
 
   async function handleDeleteSkill(skill: StoredSkill): Promise<void> {
     if (!window.confirm(`删除技能「${skill.displayName || skill.name}」？本机保存的技能文件会一并删除。`)) return
-    await runAction(`skill-delete:${skill.name}`, () => deleteSkill(skill.name), '已删除')
+    const ok = await runAction(`skill-delete:${skill.name}`, () => deleteSkill(skill.name), '已删除')
+    if (ok && detailTarget?.kind === 'installed' && detailTarget.name === skill.name) {
+      setDetailTarget(null)
+    }
   }
 
   async function handleToggleMcp(entry: StoredMcp, enabled: boolean): Promise<void> {
@@ -351,15 +375,57 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
       const detail = await fetchSkillDetail(name)
       setSkillForm({
         mode: 'edit',
+        source: detail.source,
         name: detail.name,
         description: detail.description,
+        whenToUse: detail.whenToUse ?? '',
         instructions: detail.instructions,
+        modelInvocable: detail.modelInvocable !== false,
+        userInvocable: detail.userInvocable !== false,
+        files: detail.extraFiles ?? [],
+        tab: 'edit',
         busy: false,
         error: null,
       })
     } catch (error) {
       showToast(errorText(error))
     }
+  }
+
+  function openCreateSkill(): void {
+    setSkillForm({
+      mode: 'create',
+      source: 'local',
+      name: '',
+      description: '',
+      whenToUse: '',
+      instructions: '',
+      modelInvocable: true,
+      userInvocable: true,
+      files: [],
+      tab: 'edit',
+      busy: false,
+      error: null,
+    })
+  }
+
+  function openCreateMcp(): void {
+    setMcpForm({
+      mode: 'create',
+      identifier: '',
+      displayName: '',
+      description: '',
+      transport: 'streamable-http',
+      url: '',
+      headerRows: [],
+      command: '',
+      argsText: '',
+      envRows: [],
+      cwd: '',
+      confirmed: false,
+      busy: false,
+      error: null,
+    })
   }
 
   function openEditMcp(entry: StoredMcp): void {
@@ -371,10 +437,10 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
       description: entry.description,
       transport: entry.transport,
       url: entry.url ?? '',
-      headersText: mapLines(entry.headers, ':'),
+      headerRows: recordToRows(entry.headers),
       command: entry.command ?? '',
       argsText: (entry.args ?? []).join('\n'),
-      envText: mapLines(entry.env, '='),
+      envRows: recordToRows(entry.env),
       cwd: entry.cwd ?? '',
       confirmed: entry.transport !== 'stdio',
       busy: false,
@@ -386,20 +452,49 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
     if (!skillForm || skillForm.busy) return
     const name = skillForm.name.trim()
     const description = skillForm.description.trim()
-    if (!name || !description) {
-      setSkillForm({ ...skillForm, error: '请填写名称和描述' })
+    const instructions = skillForm.instructions.trim()
+    if (skillForm.mode === 'create' && !SKILL_NAME_RE.test(name)) {
+      setSkillForm({ ...skillForm, error: '名称只能使用小写字母、数字和连字符，且不能以连字符开头或结尾' })
       return
+    }
+    if (!description) {
+      setSkillForm({ ...skillForm, error: '请填写描述' })
+      return
+    }
+    if (!instructions) {
+      setSkillForm({ ...skillForm, error: '请填写指令内容' })
+      return
+    }
+    for (const file of skillForm.files) {
+      if (!file.path.trim()) {
+        setSkillForm({ ...skillForm, error: '附加文件路径不能为空' })
+        return
+      }
     }
     const key = skillForm.mode === 'create' ? 'skill-create' : `skill-edit:${skillForm.name}`
     setSkillForm({ ...skillForm, busy: true, error: null })
     setBusyKey(key)
     try {
+      const payload = {
+        name: skillForm.mode === 'create' ? name : skillForm.name,
+        description,
+        instructions,
+        whenToUse: skillForm.whenToUse.trim() || undefined,
+        modelInvocable: skillForm.modelInvocable,
+        userInvocable: skillForm.userInvocable,
+        files: skillForm.source === 'local'
+          ? skillForm.files.map((file) => ({ path: file.path.trim(), content: file.content }))
+          : undefined,
+      }
       if (skillForm.mode === 'create') {
-        await createSkill({ name, description, instructions: skillForm.instructions })
+        await createSkill(payload)
         showToast('技能已创建')
       } else {
-        await updateSkill({ name: skillForm.name, description, instructions: skillForm.instructions })
+        await updateSkill(payload)
         showToast('技能已保存')
+        if (detailTarget?.kind === 'installed' && detailTarget.name === skillForm.name) {
+          setDetailTarget({ kind: 'installed', name: skillForm.name })
+        }
       }
       setSkillForm(null)
       await Promise.all([loadInstalled(), loadCatalog()])
@@ -427,7 +522,7 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
         setMcpForm({ ...mcpForm, error: '请确认本地命令会以当前用户权限运行' })
         return
       }
-      const env = parseLines(mcpForm.envText, '=')
+      const env = rowsToRecord(mcpForm.envRows, '环境变量')
       if (!env.ok) {
         setMcpForm({ ...mcpForm, error: env.error })
         return
@@ -447,7 +542,7 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
         setMcpForm({ ...mcpForm, error: '请填写地址' })
         return
       }
-      const headers = parseLines(mcpForm.headersText, ':')
+      const headers = rowsToRecord(mcpForm.headerRows, '请求头')
       if (!headers.ok) {
         setMcpForm({ ...mcpForm, error: headers.error })
         return
@@ -465,7 +560,10 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
     setBusyKey(key)
     try {
       if (mcpForm.mode === 'create') {
-        await createMcp({ ...input, identifier: mcpForm.identifier.trim() || undefined })
+        await createMcp({
+          ...input,
+          identifier: mcpForm.identifier.trim() || undefined,
+        })
         showToast('连接器已创建')
       } else {
         await updateMcp(mcpForm.serverName ?? '', input)
@@ -494,8 +592,15 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
       <div className="lb-cap-grid">
         {visibleSkills.map((item) => {
           const busy = busyKey === `skill:${item.slug}`
+          const openDetail = () => {
+            setDetailTarget({ kind: 'hub', slug: item.slug, namespace: item.namespace, catalog: item })
+          }
           return (
-            <article className="lb-cap-card" key={`${item.namespace}:${item.slug}`}>
+            <article
+              className="lb-cap-card is-clickable"
+              key={`${item.namespace}:${item.slug}`}
+              onClick={openDetail}
+            >
               <div className="lb-cap-card-top">
                 <span className="lb-cap-mark is-skill" aria-hidden="true">{firstChar(item.name)}</span>
                 <span className="lb-cap-card-name" title={item.name}>{item.name}</span>
@@ -503,10 +608,18 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
               <p className="lb-cap-card-desc" title={item.description}>{item.description}</p>
               <div className="lb-cap-card-meta">
                 {item.version ? <Tag tone="outline">v{item.version}</Tag> : null}
-                {item.downloadCount > 0 ? <span>{item.downloadCount} 次下载</span> : null}
               </div>
               <div className="lb-cap-card-foot">
-                <span />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    openDetail()
+                  }}
+                >
+                  详情
+                </Button>
                 {item.installed
                   ? <Tag tone="success">已安装</Tag>
                   : (
@@ -514,7 +627,10 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
                       variant="primary"
                       size="sm"
                       disabled={busyKey !== null}
-                      onClick={() => { void handleInstallSkill(item) }}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        void handleInstallSkill(item)
+                      }}
                     >
                       {busy ? '安装中…' : '安装'}
                     </Button>
@@ -535,9 +651,9 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
           {skills.length === 0 ? '还没有安装技能' : '没有匹配的技能'}
           {skills.length === 0 && (
             <div className="lb-cap-empty-actions">
-              <Button variant="primary" size="md" icon={<IconPlusOutlineRegular size={16} />} onClick={() => {
-                setSkillForm({ mode: 'create', name: '', description: '', instructions: '', busy: false, error: null })
-              }}>新建技能</Button>
+              <Button variant="primary" size="md" icon={<IconPlusOutlineRegular size={16} />} onClick={openCreateSkill}>
+                新建技能
+              </Button>
             </div>
           )}
         </div>
@@ -547,7 +663,19 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
       <div className="lb-cap-list">
         {visibleInstalledSkills.map((skill) => (
           <div className="lb-cap-row" key={skill.name}>
-            <div className="lb-cap-row-main">
+            <div
+              className="lb-cap-row-main is-clickable"
+              role="button"
+              tabIndex={0}
+              aria-label={`查看 ${skill.displayName || skill.name} 详情`}
+              onClick={() => { setDetailTarget({ kind: 'installed', name: skill.name }) }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  setDetailTarget({ kind: 'installed', name: skill.name })
+                }
+              }}
+            >
               <span className="lb-cap-mark is-skill" aria-hidden="true">{firstChar(skill.displayName || skill.name)}</span>
               <div className="lb-cap-row-text">
                 <div className="lb-cap-row-title">
@@ -646,24 +774,9 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
           {mcps.length === 0 ? '还没有连接器' : '没有匹配的连接器'}
           {mcps.length === 0 && (
             <div className="lb-cap-empty-actions">
-              <Button variant="primary" size="md" icon={<IconPlusOutlineRegular size={16} />} onClick={() => {
-                setMcpForm({
-                  mode: 'create',
-                  identifier: '',
-                  displayName: '',
-                  description: '',
-                  transport: 'streamable-http',
-                  url: '',
-                  headersText: '',
-                  command: '',
-                  argsText: '',
-                  envText: '',
-                  cwd: '',
-                  confirmed: false,
-                  busy: false,
-                  error: null,
-                })
-              }}>新建连接器</Button>
+              <Button variant="primary" size="md" icon={<IconPlusOutlineRegular size={16} />} onClick={openCreateMcp}>
+                新建连接器
+              </Button>
             </div>
           )}
         </div>
@@ -746,186 +859,234 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
     )
   }
 
-  return (
-    <div className="lb-cap-root">
-      <div className="lb-cap-inner">
-        <header className="lb-cap-head">
-          <h1>技能·连接器</h1>
-          <div className="lb-cap-head-actions">
-            <SegmentedControl
-              id="lb-cap-kind"
-              value={tab}
-              options={[
-                { value: 'skills', label: '技能' },
-                { value: 'connectors', label: '连接器' },
-              ]}
-              onChange={(next) => { setTab(next); setQuery('') }}
-              label="类型"
-            />
-            <Button
-              variant="outline"
-              size="md"
-              icon={<IconRefreshOutlineRegular size={16} />}
-              onClick={() => { void refreshAll() }}
-              disabled={busyKey !== null || catalogLoading}
-            >
-              刷新
-            </Button>
-          </div>
-        </header>
-
-        <div className="lb-cap-sub">
+  const skillModal = skillForm === null ? null : (
+    <Modal
+      open
+      onClose={() => { if (!skillForm.busy) setSkillForm(null) }}
+      title={skillForm.mode === 'create' ? '新建技能' : '编辑技能'}
+      closeLabel="关闭"
+      className="lb-cap-modal is-wide"
+      footer={(
+        <div className="lb-cap-modal-footer">
+          <Button variant="ghost" size="md" disabled={skillForm.busy} onClick={() => { setSkillForm(null) }}>取消</Button>
+          <Button variant="primary" size="md" disabled={skillForm.busy} onClick={() => { void submitSkillForm() }}>
+            {skillForm.busy ? '保存中…' : skillForm.mode === 'create' ? '创建' : '保存'}
+          </Button>
+        </div>
+      )}
+    >
+      <div className="lb-cap-form">
+        {skillForm.error && <div className="lb-cap-form-error" role="alert">{skillForm.error}</div>}
+        <div className="lb-cap-section-title">
+          <span>{skillForm.name || '新技能'}</span>
           <SegmentedControl
-            id="lb-cap-view"
-            value={sub}
+            id="lb-cap-skill-editor"
+            value={skillForm.tab}
             options={[
-              { value: 'plaza', label: '广场' },
-              { value: 'installed', label: '已安装' },
+              { value: 'edit', label: '编辑' },
+              { value: 'preview', label: '预览' },
             ]}
-            onChange={(next) => { setSub(next); setQuery('') }}
-            label="视图"
+            onChange={(next) => { setSkillForm({ ...skillForm, tab: next }) }}
+            label="编辑视图"
+            disabled={skillForm.busy}
           />
-          <div className="lb-cap-tools">
-            <Input
-              className="lb-cap-search"
-              icon={<IconSearchOutlineRegular size={16} />}
-              value={query}
-              onChange={(event) => { setQuery(event.target.value) }}
-              placeholder={tab === 'skills' ? '搜索技能' : '搜索连接器'}
-              aria-label="搜索"
-            />
-          </div>
-          {sub === 'installed' && (
-            <Button
-              variant="primary"
-              size="md"
-              icon={<IconPlusOutlineRegular size={16} />}
-              disabled={busyKey !== null}
-              onClick={() => {
-                if (tab === 'skills') {
-                  setSkillForm({ mode: 'create', name: '', description: '', instructions: '', busy: false, error: null })
-                } else {
-                  setMcpForm({
-                    mode: 'create',
-                    identifier: '',
-                    displayName: '',
-                    description: '',
-                    transport: 'streamable-http',
-                    url: '',
-                    headersText: '',
-                    command: '',
-                    argsText: '',
-                    envText: '',
-                    cwd: '',
-                    confirmed: false,
-                    busy: false,
-                    error: null,
-                  })
-                }
-              }}
-            >
-              {tab === 'skills' ? '新建技能' : '新建连接器'}
-            </Button>
-          )}
         </div>
 
-        {sub === 'plaza' && catalogError !== null && (
-          <div className="lb-cap-error" role="alert">
-            <span>{catalogError}</span>
-            <div className="lb-cap-error-actions">
-              {showLoginButton && (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  disabled={session.busy}
-                  onClick={() => { void session.login() }}
-                >
-                  {session.busy ? '登录中…' : '登录企业账号'}
-                </Button>
-              )}
-              <Button variant="outline" size="sm" onClick={() => { void loadCatalog() }}>重试</Button>
-            </div>
+        {skillForm.tab === 'preview' ? (
+          <div className="lb-cap-md-preview">
+            {skillForm.description ? <p className="lb-cap-detail-desc">{skillForm.description}</p> : null}
+            <MarkdownView source={skillForm.instructions || '暂无指令内容'} />
           </div>
-        )}
+        ) : (
+          <>
+            <section className="lb-cap-section">
+              <h3 className="lb-cap-section-title">基本信息</h3>
+              <div className="lb-cap-field">
+                <label htmlFor="lb-cap-skill-name">名称</label>
+                <Input
+                  id="lb-cap-skill-name"
+                  className="lb-cap-input"
+                  value={skillForm.name}
+                  disabled={skillForm.busy || skillForm.mode === 'edit'}
+                  placeholder="例如 weekly-report（小写字母、数字和连字符）"
+                  onChange={(event) => { setSkillForm({ ...skillForm, name: event.target.value }) }}
+                />
+              </div>
+              <div className="lb-cap-field">
+                <label htmlFor="lb-cap-skill-desc">描述</label>
+                <textarea
+                  id="lb-cap-skill-desc"
+                  className="lb-cap-textarea"
+                  rows={3}
+                  value={skillForm.description}
+                  disabled={skillForm.busy}
+                  placeholder="说明这个技能做什么、什么时候使用"
+                  onChange={(event) => { setSkillForm({ ...skillForm, description: event.target.value }) }}
+                />
+              </div>
+              <div className="lb-cap-field">
+                <label htmlFor="lb-cap-skill-when">何时使用</label>
+                <textarea
+                  id="lb-cap-skill-when"
+                  className="lb-cap-textarea"
+                  rows={2}
+                  value={skillForm.whenToUse}
+                  disabled={skillForm.busy}
+                  placeholder="可选，补充触发场景或路由提示"
+                  onChange={(event) => { setSkillForm({ ...skillForm, whenToUse: event.target.value }) }}
+                />
+              </div>
+            </section>
 
-        {tab === 'skills'
-          ? (sub === 'plaza' ? renderSkillPlaza() : renderSkillInstalled())
-          : (sub === 'plaza' ? renderMcpPlaza() : renderMcpInstalled())}
-      </div>
+            <section className="lb-cap-section">
+              <h3 className="lb-cap-section-title">调用方式</h3>
+              <div className="lb-cap-checks">
+                <Checkbox
+                  checked={skillForm.modelInvocable}
+                  disabled={skillForm.busy}
+                  onChange={(next) => { setSkillForm({ ...skillForm, modelInvocable: next }) }}
+                  label="允许模型自动调用"
+                />
+                <Checkbox
+                  checked={skillForm.userInvocable}
+                  disabled={skillForm.busy}
+                  onChange={(next) => { setSkillForm({ ...skillForm, userInvocable: next }) }}
+                  label="允许用户通过 / 调用"
+                />
+              </div>
+            </section>
 
-      {skillForm !== null && (
-        <Modal
-          open
-          onClose={() => { if (!skillForm.busy) setSkillForm(null) }}
-          title={skillForm.mode === 'create' ? '新建技能' : '编辑技能'}
-          closeLabel="关闭"
-          footer={(
-            <div className="lb-cap-modal-footer">
-              <Button variant="ghost" size="md" disabled={skillForm.busy} onClick={() => { setSkillForm(null) }}>取消</Button>
-              <Button variant="primary" size="md" disabled={skillForm.busy} onClick={() => { void submitSkillForm() }}>
-                {skillForm.busy ? '保存中…' : skillForm.mode === 'create' ? '创建' : '保存'}
-              </Button>
-            </div>
-          )}
-        >
-          <div className="lb-cap-form">
-            {skillForm.error && <div className="lb-cap-form-error" role="alert">{skillForm.error}</div>}
-            <div className="lb-cap-field">
-              <label htmlFor="lb-cap-skill-name">名称</label>
-              <Input
-                id="lb-cap-skill-name"
-                className="lb-cap-input"
-                value={skillForm.name}
-                disabled={skillForm.busy || skillForm.mode === 'edit'}
-                placeholder="weekly-report"
-                onChange={(event) => { setSkillForm({ ...skillForm, name: event.target.value }) }}
-              />
-            </div>
-            <div className="lb-cap-field">
-              <label htmlFor="lb-cap-skill-desc">描述</label>
-              <textarea
-                id="lb-cap-skill-desc"
-                className="lb-cap-textarea"
-                rows={3}
-                value={skillForm.description}
-                disabled={skillForm.busy}
-                placeholder="说明这个技能做什么、什么时候使用"
-                onChange={(event) => { setSkillForm({ ...skillForm, description: event.target.value }) }}
-              />
-            </div>
-            <div className="lb-cap-field">
-              <label htmlFor="lb-cap-skill-content">指令</label>
+            <section className="lb-cap-section">
+              <h3 className="lb-cap-section-title">
+                <label htmlFor="lb-cap-skill-content">指令</label>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={<IconSparkleRegular size={14} />}
+                  disabled={skillForm.busy}
+                  onClick={() => {
+                    setSkillForm({
+                      ...skillForm,
+                      instructions: skillForm.instructions.trim()
+                        ? `${skillForm.instructions.trimEnd()}\n\n${SKILL_TEMPLATE}`
+                        : SKILL_TEMPLATE,
+                    })
+                  }}
+                >
+                  插入模板
+                </Button>
+              </h3>
               <textarea
                 id="lb-cap-skill-content"
-                className="lb-cap-textarea"
+                className="lb-cap-textarea is-code"
                 rows={12}
                 value={skillForm.instructions}
                 disabled={skillForm.busy}
                 placeholder="Markdown 指令内容"
                 onChange={(event) => { setSkillForm({ ...skillForm, instructions: event.target.value }) }}
               />
-            </div>
-          </div>
-        </Modal>
-      )}
+            </section>
 
-      {mcpForm !== null && (
-        <Modal
-          open
-          onClose={() => { if (!mcpForm.busy) setMcpForm(null) }}
-          title={mcpForm.mode === 'create' ? '新建连接器' : '编辑连接器'}
-          closeLabel="关闭"
-          footer={(
-            <div className="lb-cap-modal-footer">
-              <Button variant="ghost" size="md" disabled={mcpForm.busy} onClick={() => { setMcpForm(null) }}>取消</Button>
-              <Button variant="primary" size="md" disabled={mcpForm.busy} onClick={() => { void submitMcpForm() }}>
-                {mcpForm.busy ? '保存中…' : mcpForm.mode === 'create' ? '创建' : '保存'}
-              </Button>
-            </div>
-          )}
-        >
-          <div className="lb-cap-form">
-            {mcpForm.error && <div className="lb-cap-form-error" role="alert">{mcpForm.error}</div>}
+            {(skillForm.mode === 'create' || skillForm.source === 'local') && (
+              <section className="lb-cap-section">
+                <h3 className="lb-cap-section-title">
+                  <span>附加文件</span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    icon={<IconPlusOutlineRegular size={14} />}
+                    disabled={skillForm.busy}
+                    onClick={() => {
+                      setSkillForm({
+                        ...skillForm,
+                        files: [...skillForm.files, { path: '', content: '' }],
+                      })
+                    }}
+                  >
+                    添加文件
+                  </Button>
+                </h3>
+                {skillForm.files.length === 0 ? (
+                  <div className="lb-cap-row-meta">可添加 references、scripts 等文本资源（单个文件不超过 512KB）</div>
+                ) : (
+                  <div className="lb-cap-file-editor">
+                    {skillForm.files.map((file, index) => (
+                      <div className="lb-cap-file-card" key={index}>
+                        <div className="lb-cap-file-card-head">
+                          <Input
+                            className="lb-cap-input"
+                            value={file.path}
+                            disabled={skillForm.busy}
+                            placeholder="文件路径，例如 references/guide.md"
+                            aria-label={`附加文件路径 ${index + 1}`}
+                            onChange={(event) => {
+                              const files = skillForm.files.map((item, itemIndex) =>
+                                itemIndex === index ? { ...item, path: event.target.value } : item)
+                              setSkillForm({ ...skillForm, files })
+                            }}
+                          />
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="lb-cap-icon-btn lb-cap-danger"
+                            icon={<IconTrashOutlineRegular size={14} />}
+                            aria-label={`删除附加文件 ${index + 1}`}
+                            disabled={skillForm.busy}
+                            onClick={() => {
+                              setSkillForm({
+                                ...skillForm,
+                                files: skillForm.files.filter((_, itemIndex) => itemIndex !== index),
+                              })
+                            }}
+                          />
+                        </div>
+                        <textarea
+                          className="lb-cap-textarea is-code"
+                          rows={4}
+                          value={file.content}
+                          disabled={skillForm.busy}
+                          placeholder="文件内容"
+                          aria-label={`附加文件内容 ${index + 1}`}
+                          onChange={(event) => {
+                            const files = skillForm.files.map((item, itemIndex) =>
+                              itemIndex === index ? { ...item, content: event.target.value } : item)
+                            setSkillForm({ ...skillForm, files })
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+          </>
+        )}
+      </div>
+    </Modal>
+  )
+
+  const mcpModal = mcpForm === null ? null : (
+    <Modal
+      open
+      onClose={() => { if (!mcpForm.busy) setMcpForm(null) }}
+      title={mcpForm.mode === 'create' ? '新建连接器' : '编辑连接器'}
+      closeLabel="关闭"
+      className="lb-cap-modal"
+      footer={(
+        <div className="lb-cap-modal-footer">
+          <Button variant="ghost" size="md" disabled={mcpForm.busy} onClick={() => { setMcpForm(null) }}>取消</Button>
+          <Button variant="primary" size="md" disabled={mcpForm.busy} onClick={() => { void submitMcpForm() }}>
+            {mcpForm.busy ? '保存中…' : mcpForm.mode === 'create' ? '创建' : '保存'}
+          </Button>
+        </div>
+      )}
+    >
+      <div className="lb-cap-form">
+        {mcpForm.error && <div className="lb-cap-form-error" role="alert">{mcpForm.error}</div>}
+
+        <section className="lb-cap-section">
+          <h3 className="lb-cap-section-title">基本信息</h3>
+          <div className="lb-cap-grid-2">
             <div className="lb-cap-field">
               <label htmlFor="lb-cap-mcp-name">名称</label>
               <Input
@@ -935,17 +1096,6 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
                 disabled={mcpForm.busy}
                 placeholder="我的连接器"
                 onChange={(event) => { setMcpForm({ ...mcpForm, displayName: event.target.value }) }}
-              />
-            </div>
-            <div className="lb-cap-field">
-              <label htmlFor="lb-cap-mcp-desc">描述</label>
-              <Input
-                id="lb-cap-mcp-desc"
-                className="lb-cap-input"
-                value={mcpForm.description}
-                disabled={mcpForm.busy}
-                placeholder="可选"
-                onChange={(event) => { setMcpForm({ ...mcpForm, description: event.target.value }) }}
               />
             </div>
             {mcpForm.mode === 'create' && (
@@ -961,109 +1111,231 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
                 />
               </div>
             )}
+          </div>
+          <div className="lb-cap-field">
+            <label htmlFor="lb-cap-mcp-desc">描述</label>
+            <Input
+              id="lb-cap-mcp-desc"
+              className="lb-cap-input"
+              value={mcpForm.description}
+              disabled={mcpForm.busy}
+              placeholder="可选，说明这个连接器的用途"
+              onChange={(event) => { setMcpForm({ ...mcpForm, description: event.target.value }) }}
+            />
+          </div>
+        </section>
+
+        <section className="lb-cap-section">
+          <h3 className="lb-cap-section-title">连接类型</h3>
+          <SegmentedControl
+            id="lb-cap-mcp-transport"
+            value={mcpForm.transport}
+            options={[
+              { value: 'streamable-http', label: '远程 HTTP' },
+              { value: 'stdio', label: '本地命令' },
+            ]}
+            onChange={(next) => { setMcpForm({ ...mcpForm, transport: next, error: null }) }}
+            label="连接类型"
+            disabled={mcpForm.busy}
+          />
+        </section>
+
+        {mcpForm.transport === 'streamable-http' ? (
+          <section className="lb-cap-section">
+            <h3 className="lb-cap-section-title">连接参数</h3>
             <div className="lb-cap-field">
-              <span>类型</span>
-              <div className="lb-cap-field-inline">
-                <SegmentedControl
-                  id="lb-cap-mcp-transport"
-                  value={mcpForm.transport}
-                  options={[
-                    { value: 'streamable-http', label: '远程 HTTP' },
-                    { value: 'stdio', label: '本地命令' },
-                  ]}
-                  onChange={(next) => { setMcpForm({ ...mcpForm, transport: next, error: null }) }}
-                  label="连接类型"
+              <label htmlFor="lb-cap-mcp-url">地址</label>
+              <Input
+                id="lb-cap-mcp-url"
+                className="lb-cap-input"
+                value={mcpForm.url}
+                disabled={mcpForm.busy}
+                placeholder="https://example.com/mcp"
+                onChange={(event) => { setMcpForm({ ...mcpForm, url: event.target.value }) }}
+              />
+            </div>
+            <div className="lb-cap-field">
+              <span>请求头</span>
+              <KeyValueEditor
+                rows={mcpForm.headerRows}
+                onChange={(rows) => { setMcpForm({ ...mcpForm, headerRows: rows }) }}
+                keyPlaceholder="Header"
+                valuePlaceholder="Value"
+                addLabel="添加请求头"
+                disabled={mcpForm.busy}
+              />
+            </div>
+          </section>
+        ) : (
+          <section className="lb-cap-section">
+            <h3 className="lb-cap-section-title">启动配置</h3>
+            <div className="lb-cap-grid-2">
+              <div className="lb-cap-field">
+                <label htmlFor="lb-cap-mcp-command">命令</label>
+                <Input
+                  id="lb-cap-mcp-command"
+                  className="lb-cap-input"
+                  value={mcpForm.command}
                   disabled={mcpForm.busy}
+                  placeholder="npx"
+                  onChange={(event) => { setMcpForm({ ...mcpForm, command: event.target.value }) }}
+                />
+              </div>
+              <div className="lb-cap-field">
+                <label htmlFor="lb-cap-mcp-cwd">工作目录</label>
+                <Input
+                  id="lb-cap-mcp-cwd"
+                  className="lb-cap-input"
+                  value={mcpForm.cwd}
+                  disabled={mcpForm.busy}
+                  placeholder="可选"
+                  onChange={(event) => { setMcpForm({ ...mcpForm, cwd: event.target.value }) }}
                 />
               </div>
             </div>
-            {mcpForm.transport === 'streamable-http' ? (
-              <>
-                <div className="lb-cap-field">
-                  <label htmlFor="lb-cap-mcp-url">地址</label>
-                  <Input
-                    id="lb-cap-mcp-url"
-                    className="lb-cap-input"
-                    value={mcpForm.url}
-                    disabled={mcpForm.busy}
-                    placeholder="https://example.com/mcp"
-                    onChange={(event) => { setMcpForm({ ...mcpForm, url: event.target.value }) }}
-                  />
+            <div className="lb-cap-field">
+              <label htmlFor="lb-cap-mcp-args">参数</label>
+              <textarea
+                id="lb-cap-mcp-args"
+                className="lb-cap-textarea is-code"
+                rows={3}
+                value={mcpForm.argsText}
+                disabled={mcpForm.busy}
+                placeholder="每行一个参数"
+                onChange={(event) => { setMcpForm({ ...mcpForm, argsText: event.target.value }) }}
+              />
+            </div>
+            <div className="lb-cap-field">
+              <span>环境变量</span>
+              <KeyValueEditor
+                rows={mcpForm.envRows}
+                onChange={(rows) => { setMcpForm({ ...mcpForm, envRows: rows }) }}
+                keyPlaceholder="变量名"
+                valuePlaceholder="值"
+                addLabel="添加环境变量"
+                disabled={mcpForm.busy}
+              />
+            </div>
+            <div className="lb-cap-warn">
+              <Checkbox
+                checked={mcpForm.confirmed}
+                disabled={mcpForm.busy}
+                onChange={(next) => { setMcpForm({ ...mcpForm, confirmed: next }) }}
+                label="我确认：该命令会在本机以当前用户权限运行"
+              />
+            </div>
+          </section>
+        )}
+      </div>
+    </Modal>
+  )
+
+  return (
+    <div className="lb-cap-root">
+      <div className="lb-cap-inner">
+        {detailTarget !== null ? (
+          <SkillDetailView
+            target={detailTarget}
+            installedSkills={skills}
+            busyKey={busyKey}
+            onBack={() => { setDetailTarget(null) }}
+            onInstall={(item) => { void handleInstallSkill(item) }}
+            onToggleInstalled={(skill, enabled) => { void handleToggleSkill(skill, enabled) }}
+            onEditInstalled={(name) => { void openEditSkill(name) }}
+            onDeleteInstalled={(skill) => { void handleDeleteSkill(skill) }}
+          />
+        ) : (
+          <>
+            <header className="lb-cap-head">
+              <h1>技能·连接器</h1>
+              <div className="lb-cap-head-actions">
+                <SegmentedControl
+                  id="lb-cap-kind"
+                  value={tab}
+                  options={[
+                    { value: 'skills', label: '技能' },
+                    { value: 'connectors', label: '连接器' },
+                  ]}
+                  onChange={(next) => { setTab(next); setQuery('') }}
+                  label="类型"
+                />
+                <Button
+                  variant="outline"
+                  size="md"
+                  icon={<IconRefreshOutlineRegular size={16} />}
+                  onClick={() => { void refreshAll() }}
+                  disabled={busyKey !== null || catalogLoading}
+                >
+                  刷新
+                </Button>
+              </div>
+            </header>
+
+            <div className="lb-cap-sub">
+              <SegmentedControl
+                id="lb-cap-view"
+                value={sub}
+                options={[
+                  { value: 'plaza', label: '广场' },
+                  { value: 'installed', label: '已安装' },
+                ]}
+                onChange={(next) => { setSub(next); setQuery('') }}
+                label="视图"
+              />
+              <div className="lb-cap-tools">
+                <Input
+                  className="lb-cap-search"
+                  icon={<IconSearchOutlineRegular size={16} />}
+                  value={query}
+                  onChange={(event) => { setQuery(event.target.value) }}
+                  placeholder={tab === 'skills' ? '搜索技能' : '搜索连接器'}
+                  aria-label="搜索"
+                />
+              </div>
+              {sub === 'installed' && (
+                <Button
+                  variant="primary"
+                  size="md"
+                  icon={<IconPlusOutlineRegular size={16} />}
+                  disabled={busyKey !== null}
+                  onClick={() => {
+                    if (tab === 'skills') openCreateSkill()
+                    else openCreateMcp()
+                  }}
+                >
+                  {tab === 'skills' ? '新建技能' : '新建连接器'}
+                </Button>
+              )}
+            </div>
+
+            {sub === 'plaza' && catalogError !== null && (
+              <div className="lb-cap-error" role="alert">
+                <span>{catalogError}</span>
+                <div className="lb-cap-error-actions">
+                  {showLoginButton && (
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      disabled={session.busy}
+                      onClick={() => { void session.login() }}
+                    >
+                      {session.busy ? '登录中…' : '登录企业账号'}
+                    </Button>
+                  )}
+                  <Button variant="outline" size="sm" onClick={() => { void loadCatalog() }}>重试</Button>
                 </div>
-                <div className="lb-cap-field">
-                  <label htmlFor="lb-cap-mcp-headers">请求头</label>
-                  <textarea
-                    id="lb-cap-mcp-headers"
-                    className="lb-cap-textarea is-code"
-                    rows={3}
-                    value={mcpForm.headersText}
-                    disabled={mcpForm.busy}
-                    placeholder="每行 Key: Value"
-                    onChange={(event) => { setMcpForm({ ...mcpForm, headersText: event.target.value }) }}
-                  />
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="lb-cap-field">
-                  <label htmlFor="lb-cap-mcp-command">命令</label>
-                  <Input
-                    id="lb-cap-mcp-command"
-                    className="lb-cap-input"
-                    value={mcpForm.command}
-                    disabled={mcpForm.busy}
-                    placeholder="npx"
-                    onChange={(event) => { setMcpForm({ ...mcpForm, command: event.target.value }) }}
-                  />
-                </div>
-                <div className="lb-cap-field">
-                  <label htmlFor="lb-cap-mcp-args">参数</label>
-                  <textarea
-                    id="lb-cap-mcp-args"
-                    className="lb-cap-textarea is-code"
-                    rows={3}
-                    value={mcpForm.argsText}
-                    disabled={mcpForm.busy}
-                    placeholder="每行一个参数"
-                    onChange={(event) => { setMcpForm({ ...mcpForm, argsText: event.target.value }) }}
-                  />
-                </div>
-                <div className="lb-cap-field">
-                  <label htmlFor="lb-cap-mcp-env">环境变量</label>
-                  <textarea
-                    id="lb-cap-mcp-env"
-                    className="lb-cap-textarea is-code"
-                    rows={3}
-                    value={mcpForm.envText}
-                    disabled={mcpForm.busy}
-                    placeholder="KEY=VALUE"
-                    onChange={(event) => { setMcpForm({ ...mcpForm, envText: event.target.value }) }}
-                  />
-                </div>
-                <div className="lb-cap-field">
-                  <label htmlFor="lb-cap-mcp-cwd">工作目录</label>
-                  <Input
-                    id="lb-cap-mcp-cwd"
-                    className="lb-cap-input"
-                    value={mcpForm.cwd}
-                    disabled={mcpForm.busy}
-                    placeholder="可选"
-                    onChange={(event) => { setMcpForm({ ...mcpForm, cwd: event.target.value }) }}
-                  />
-                </div>
-                <div className="lb-cap-field">
-                  <Checkbox
-                    checked={mcpForm.confirmed}
-                    disabled={mcpForm.busy}
-                    onChange={(next) => { setMcpForm({ ...mcpForm, confirmed: next }) }}
-                    label="我确认：该命令会在本机以当前用户权限运行"
-                  />
-                </div>
-              </>
+              </div>
             )}
-          </div>
-        </Modal>
-      )}
+
+            {tab === 'skills'
+              ? (sub === 'plaza' ? renderSkillPlaza() : renderSkillInstalled())
+              : (sub === 'plaza' ? renderMcpPlaza() : renderMcpInstalled())}
+          </>
+        )}
+      </div>
+
+      {skillModal}
+      {mcpModal}
 
       {toast !== null && <div className="lb-cap-toast" role="status">{toast}</div>}
     </div>

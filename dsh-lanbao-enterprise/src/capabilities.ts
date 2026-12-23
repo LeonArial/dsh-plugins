@@ -6,7 +6,7 @@
  * - 支持本地新建、编辑、启停、删除和测试连接。
  */
 import { randomBytes } from 'node:crypto'
-import { chmod, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
@@ -45,6 +45,9 @@ interface StoredSkill {
   description: string
   /** 广场列表里的短简介，仅用于界面展示；为空时回落 description。 */
   displayDescription?: string
+  whenToUse?: string
+  modelInvocable?: boolean
+  userInvocable?: boolean
   source: 'hub' | 'local'
   slug?: string
   namespace?: string
@@ -52,6 +55,11 @@ interface StoredSkill {
   enabled: boolean
   installedAt: string
   updatedAt: string
+}
+
+interface ExtraSkillFile {
+  path: string
+  content: string
 }
 
 interface StoredMcp {
@@ -83,6 +91,9 @@ interface SkillPackageResponse {
   ok: boolean
   name?: string
   description?: string
+  whenToUse?: string
+  modelInvocable?: boolean
+  userInvocable?: boolean
   content?: string
   files?: { path: string; base64: string }[]
   code?: string
@@ -97,6 +108,8 @@ interface RuntimeSkill {
   provider?: string
   path?: string
   resourceBase?: { kind: 'directory'; path: string }
+  whenToUse?: string
+  invocation?: { modelInvocable: boolean; userInvocable: boolean }
 }
 
 interface SkillRegistryService {
@@ -169,9 +182,50 @@ function stripFrontmatter(raw: string): string {
   return raw.replace(FRONTMATTER_RE, '').trim()
 }
 
-function buildSkillMarkdown(name: string, description: string, content: string): string {
+function buildSkillMarkdown(
+  name: string,
+  description: string,
+  content: string,
+  options?: { whenToUse?: string; modelInvocable?: boolean; userInvocable?: boolean },
+): string {
+  const lines = ['---', `name: ${JSON.stringify(name)}`, `description: ${JSON.stringify(description)}`]
+  const whenToUse = options?.whenToUse?.trim()
+  if (whenToUse) lines.push(`whenToUse: ${JSON.stringify(whenToUse)}`)
+  if (options?.modelInvocable === false) lines.push('disable-model-invocation: true')
+  if (options?.userInvocable === false) lines.push('user-invocable: false')
+  lines.push('---', '')
   const body = content.trimEnd()
-  return `---\nname: ${JSON.stringify(name)}\ndescription: ${JSON.stringify(description)}\n---\n\n${body}\n`
+  return body ? `${lines.join('\n')}\n${body}\n` : `${lines.join('\n')}\n`
+}
+
+function normalizeExtraFiles(value: unknown): ExtraSkillFile[] {
+  if (!Array.isArray(value)) return []
+  const seen = new Set<string>(['skill.md'])
+  const files: ExtraSkillFile[] = []
+  for (const item of value) {
+    if (item === null || typeof item !== 'object') continue
+    const record = item as Record<string, unknown>
+    const rawPath = typeof record.path === 'string' ? record.path.trim().replace(/\\/g, '/') : ''
+    const segments = rawPath.split('/').filter(Boolean)
+    if (!rawPath || rawPath.startsWith('/') || segments.includes('..') || rawPath.includes('\0')) {
+      throw new CapabilityError(`附加文件路径不合法：${rawPath || '空路径'}`)
+    }
+    if (segments.some((segment) => segment.startsWith('.'))) {
+      throw new CapabilityError(`附加文件路径不能以点开头：${rawPath}`)
+    }
+    const path = segments.join('/')
+    const key = path.toLowerCase()
+    if (key === 'skill.md') throw new CapabilityError('附加文件不能覆盖 SKILL.md')
+    if (seen.has(key)) throw new CapabilityError(`附加文件路径重复：${path}`)
+    seen.add(key)
+    const content = typeof record.content === 'string' ? record.content : ''
+    if (Buffer.byteLength(content, 'utf8') > 512 * 1024) {
+      throw new CapabilityError(`文件内容超过 512KB：${path}`)
+    }
+    files.push({ path, content })
+    if (files.length > 50) throw new CapabilityError('附加文件数量不能超过 50 个')
+  }
+  return files
 }
 
 function isSafeName(name: string): boolean {
@@ -311,7 +365,7 @@ export function createCapabilities(options: CapabilitiesOptions) {
 
   function skillRegistration(skill: StoredSkill): RuntimeSkill {
     const directory = skillDirectory(skill.name)
-    return {
+    const registration: RuntimeSkill = {
       name: skill.name,
       description: skill.description || skill.displayName || skill.name,
       content: '',
@@ -319,7 +373,13 @@ export function createCapabilities(options: CapabilitiesOptions) {
       provider: 'dsh-lanbao-enterprise',
       path: skillFile(skill.name),
       resourceBase: { kind: 'directory', path: directory },
+      invocation: {
+        modelInvocable: skill.modelInvocable !== false,
+        userInvocable: skill.userInvocable !== false,
+      },
     }
+    if (skill.whenToUse?.trim()) registration.whenToUse = skill.whenToUse.trim()
+    return registration
   }
 
   async function registerSkill(skill: StoredSkill): Promise<void> {
@@ -491,6 +551,104 @@ export function createCapabilities(options: CapabilitiesOptions) {
     }
   }
 
+  async function writeLocalSkillTree(
+    name: string,
+    markdown: string,
+    extraFiles: ExtraSkillFile[],
+  ): Promise<void> {
+    const directory = skillDirectory(name)
+    await rm(directory, { recursive: true, force: true })
+    await mkdir(directory, { recursive: true })
+    await writeFile(join(directory, 'SKILL.md'), markdown)
+    for (const file of extraFiles) {
+      const target = safeTarget(directory, file.path)
+      await mkdir(dirname(target), { recursive: true })
+      await writeFile(target, file.content)
+    }
+  }
+
+  async function listSkillFiles(name: string): Promise<{ path: string; size: number }[]> {
+    const root = skillDirectory(name)
+    const result: { path: string; size: number }[] = []
+    async function walk(directory: string, prefix: string): Promise<void> {
+      let entries
+      try {
+        entries = await readdir(directory, { withFileTypes: true })
+      } catch {
+        return
+      }
+      for (const entry of entries) {
+        if (entry.name.startsWith('.')) continue
+        const full = join(directory, entry.name)
+        const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name
+        if (entry.isDirectory()) {
+          await walk(full, relativePath)
+        } else if (entry.isFile()) {
+          try {
+            const info = await stat(full)
+            result.push({ path: relativePath, size: info.size })
+          } catch {
+            // 读取不到大小的条目跳过
+          }
+        }
+      }
+    }
+    await walk(root, '')
+    result.sort((left, right) => {
+      const leftMain = left.path.toLowerCase() === 'skill.md'
+      const rightMain = right.path.toLowerCase() === 'skill.md'
+      if (leftMain && !rightMain) return -1
+      if (!leftMain && rightMain) return 1
+      return left.path.localeCompare(right.path)
+    })
+    return result
+  }
+
+  async function readLocalSkillFile(name: string, filePath: string) {
+    await ready
+    const entry = findSkill(name)
+    if (!entry) throw new CapabilityError('技能不存在', 404, 'skill_not_found')
+    const normalized = filePath.replace(/\\/g, '/')
+    if (!normalized || normalized.startsWith('/') || normalized.split('/').includes('..')) {
+      throw new CapabilityError('非法文件路径')
+    }
+    const directory = skillDirectory(name)
+    const target = safeTarget(directory, normalized)
+    let info
+    try {
+      info = await stat(target)
+    } catch {
+      throw new CapabilityError('文件不存在', 404, 'file_not_found')
+    }
+    if (!info.isFile()) throw new CapabilityError('文件不存在', 404, 'file_not_found')
+    if (info.size > 200 * 1024) throw new CapabilityError('文件超过 200KB 预览上限')
+    const data = await readFile(target)
+    let content: string
+    try {
+      content = new TextDecoder('utf-8', { fatal: true }).decode(data)
+    } catch {
+      throw new CapabilityError('该文件不支持在线预览')
+    }
+    if (content.includes('\0')) throw new CapabilityError('该文件不支持在线预览')
+    return { path: normalized, size: info.size, contentType: 'text/plain', content }
+  }
+
+  async function readLocalExtraFiles(name: string): Promise<ExtraSkillFile[]> {
+    const files = await listSkillFiles(name)
+    const result: ExtraSkillFile[] = []
+    for (const file of files) {
+      if (file.path.toLowerCase() === 'skill.md') continue
+      if (result.length >= 50) break
+      try {
+        const content = await readLocalSkillFile(name, file.path)
+        result.push({ path: file.path, content: content.content })
+      } catch {
+        // 二进制或超大文件不进入可编辑文本列表
+      }
+    }
+    return result
+  }
+
   async function listSkills() {
     await ready
     return state.skills.map((skill) => ({
@@ -561,6 +719,9 @@ export function createCapabilities(options: CapabilitiesOptions) {
         displayName,
         description,
         displayDescription,
+        whenToUse: textValue(pkg.whenToUse) || undefined,
+        modelInvocable: pkg.modelInvocable !== false,
+        userInvocable: pkg.userInvocable !== false,
         source: 'hub',
         slug,
         namespace,
@@ -592,14 +753,24 @@ export function createCapabilities(options: CapabilitiesOptions) {
       const description = textValue(body.description)
       if (!description) throw new CapabilityError('请填写描述')
       const content = typeof body.instructions === 'string' ? body.instructions : ''
-      const directory = skillDirectory(name)
-      await mkdir(directory, { recursive: true })
-      await writeFile(join(directory, 'SKILL.md'), buildSkillMarkdown(name, description, content))
+      const whenToUse = textValue(body.whenToUse) || undefined
+      const modelInvocable = body.modelInvocable !== false
+      const userInvocable = body.userInvocable !== false
+      const extraFiles = normalizeExtraFiles(body.files)
+      const markdown = buildSkillMarkdown(name, description, content, {
+        whenToUse,
+        modelInvocable,
+        userInvocable,
+      })
+      await writeLocalSkillTree(name, markdown, extraFiles)
       const timestamp = nowIso()
       const entry: StoredSkill = {
         name,
         displayName: name,
         description,
+        whenToUse,
+        modelInvocable,
+        userInvocable,
         source: 'local',
         enabled: true,
         installedAt: timestamp,
@@ -621,9 +792,25 @@ export function createCapabilities(options: CapabilitiesOptions) {
       const description = textValue(body.description)
       if (!description) throw new CapabilityError('请填写描述')
       const content = typeof body.instructions === 'string' ? body.instructions : ''
-      await writeFile(skillFile(name), buildSkillMarkdown(name, description, content))
+      const whenToUse = textValue(body.whenToUse) || undefined
+      const modelInvocable = body.modelInvocable !== false
+      const userInvocable = body.userInvocable !== false
+      const markdown = buildSkillMarkdown(name, description, content, {
+        whenToUse,
+        modelInvocable,
+        userInvocable,
+      })
+      if (entry.source === 'local') {
+        const extraFiles = normalizeExtraFiles(body.files)
+        await writeLocalSkillTree(name, markdown, extraFiles)
+      } else {
+        await writeFile(skillFile(name), markdown)
+      }
       entry.description = description
       entry.displayDescription = description
+      entry.whenToUse = whenToUse
+      entry.modelInvocable = modelInvocable
+      entry.userInvocable = userInvocable
       entry.updatedAt = nowIso()
       await persist()
       if (entry.enabled) await registerSkill(entry)
@@ -678,7 +865,33 @@ export function createCapabilities(options: CapabilitiesOptions) {
     } catch {
       // 文件缺失时仍返回元数据
     }
-    return { ...entry, instructions, registered: skillDisposers.has(name) }
+    const files = await listSkillFiles(name)
+    const extraFiles = entry.source === 'local' ? await readLocalExtraFiles(name) : []
+    return { ...entry, instructions, files, extraFiles, registered: skillDisposers.has(name) }
+  }
+
+  async function skillHubDetail(slug: string, namespace = 'global') {
+    const query = new URLSearchParams({ slug, namespace }).toString()
+    const data = await portalRequest<{ skill?: unknown }>(
+      `/api/v1/desktop/capabilities/skills/detail?${query}`,
+    )
+    if (!data.skill || typeof data.skill !== 'object') {
+      throw new CapabilityError('技能详情为空')
+    }
+    return data.skill as Record<string, unknown>
+  }
+
+  async function skillHubFile(slug: string, namespace: string, version: string, path: string) {
+    const query = new URLSearchParams({ slug, namespace, version, path }).toString()
+    const data = await portalRequest<{ path?: string; content?: string; size?: number; contentType?: string }>(
+      `/api/v1/desktop/capabilities/skills/file?${query}`,
+    )
+    return {
+      path: typeof data.path === 'string' ? data.path : path,
+      content: typeof data.content === 'string' ? data.content : '',
+      size: typeof data.size === 'number' ? data.size : 0,
+      contentType: typeof data.contentType === 'string' ? data.contentType : 'text/plain',
+    }
   }
 
   async function listMcps() {
@@ -954,6 +1167,9 @@ export function createCapabilities(options: CapabilitiesOptions) {
     setSkillEnabled,
     deleteSkill,
     skillDetail,
+    skillHubDetail,
+    skillHubFile,
+    readLocalSkillFile,
     listMcps,
     mcpCatalog,
     installGatewayMcp,

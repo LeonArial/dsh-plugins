@@ -642,6 +642,38 @@ export function apply(ctx: Context, config: Config = {}): void {
             })
             return
           }
+          if (request.method === 'GET' && sub === '/skills/hub-detail') {
+            sendJson(response, 200, {
+              ok: true,
+              skill: await capabilities.skillHubDetail(
+                url.searchParams.get('slug') ?? '',
+                url.searchParams.get('namespace') ?? 'global',
+              ),
+            })
+            return
+          }
+          if (request.method === 'GET' && sub === '/skills/hub-file') {
+            sendJson(response, 200, {
+              ok: true,
+              file: await capabilities.skillHubFile(
+                url.searchParams.get('slug') ?? '',
+                url.searchParams.get('namespace') ?? 'global',
+                url.searchParams.get('version') ?? '',
+                url.searchParams.get('path') ?? '',
+              ),
+            })
+            return
+          }
+          if (request.method === 'GET' && sub === '/skills/local-file') {
+            sendJson(response, 200, {
+              ok: true,
+              file: await capabilities.readLocalSkillFile(
+                url.searchParams.get('name') ?? '',
+                url.searchParams.get('path') ?? '',
+              ),
+            })
+            return
+          }
           if (request.method === 'POST' && sub === '/skills/install') {
             sendJson(response, 200, { ok: true, skill: await capabilities.installSkill(await readJsonBody(request)) })
             return

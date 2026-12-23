@@ -5,12 +5,41 @@ export interface CatalogSkill {
   name: string
   description: string
   version: string
-  downloadCount: number
-  starCount: number
   updatedAt: string
   namespace: string
   added: boolean
   installed: boolean
+}
+
+export interface SkillFileMeta {
+  path: string
+  size: number
+  contentType?: string
+}
+
+export interface ExtraSkillFile {
+  path: string
+  content: string
+}
+
+export interface HubSkillDetail {
+  slug: string
+  name: string
+  description: string
+  version: string
+  namespace: string
+  owner: string
+  status: string
+  visibility: string
+  labels: string[]
+  files: SkillFileMeta[]
+}
+
+export interface SkillFileContent {
+  path: string
+  size: number
+  contentType: string
+  content: string
 }
 
 export interface CatalogMcp {
@@ -28,6 +57,9 @@ export interface StoredSkill {
   displayName: string
   description: string
   displayDescription?: string
+  whenToUse?: string
+  modelInvocable?: boolean
+  userInvocable?: boolean
   source: 'hub' | 'local'
   slug?: string
   namespace?: string
@@ -40,6 +72,8 @@ export interface StoredSkill {
 
 export interface StoredSkillDetail extends StoredSkill {
   instructions: string
+  files: SkillFileMeta[]
+  extraFiles: ExtraSkillFile[]
 }
 
 export interface McpStatus {
@@ -126,6 +160,26 @@ export async function fetchSkillDetail(name: string): Promise<StoredSkillDetail>
   return (await request<{ skill: StoredSkillDetail }>(`/skills/detail?name=${encodeURIComponent(name)}`)).skill
 }
 
+export async function fetchHubSkillDetail(slug: string, namespace = 'global'): Promise<HubSkillDetail> {
+  const query = new URLSearchParams({ slug, namespace }).toString()
+  return (await request<{ skill: HubSkillDetail }>(`/skills/hub-detail?${query}`)).skill
+}
+
+export async function fetchHubSkillFile(
+  slug: string,
+  namespace: string,
+  version: string,
+  path: string,
+): Promise<SkillFileContent> {
+  const query = new URLSearchParams({ slug, namespace, version, path }).toString()
+  return (await request<{ file: SkillFileContent }>(`/skills/hub-file?${query}`)).file
+}
+
+export async function fetchLocalSkillFile(name: string, path: string): Promise<SkillFileContent> {
+  const query = new URLSearchParams({ name, path }).toString()
+  return (await request<{ file: SkillFileContent }>(`/skills/local-file?${query}`)).file
+}
+
 export async function installSkill(item: {
   slug: string
   namespace: string
@@ -136,19 +190,21 @@ export async function installSkill(item: {
   return (await post<{ skill: StoredSkill }>('/skills/install', item)).skill
 }
 
-export async function createSkill(input: {
+export interface SkillInput {
   name: string
   description: string
   instructions: string
-}): Promise<StoredSkill> {
+  whenToUse?: string
+  modelInvocable?: boolean
+  userInvocable?: boolean
+  files?: ExtraSkillFile[]
+}
+
+export async function createSkill(input: SkillInput): Promise<StoredSkill> {
   return (await post<{ skill: StoredSkill }>('/skills/create', input)).skill
 }
 
-export async function updateSkill(input: {
-  name: string
-  description: string
-  instructions: string
-}): Promise<StoredSkill> {
+export async function updateSkill(input: SkillInput): Promise<StoredSkill> {
   return (await post<{ skill: StoredSkill }>('/skills/update', input)).skill
 }
 
