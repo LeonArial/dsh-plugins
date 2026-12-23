@@ -15,6 +15,7 @@ import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-host-webserver'
+import { CapabilityError, createCapabilities } from './capabilities.ts'
 
 interface AuditSession {
   id?: unknown
@@ -456,12 +457,15 @@ function createApi(ctx: Context, base: string) {
     }
   }
 
-  return { status, startLogin, pollLogin, logout, refresh, refreshModelsSilently, uploadAvatar, sendEvents, heartbeat }
+  return { getToken, status, startLogin, pollLogin, logout, refresh, refreshModelsSilently, uploadAvatar, sendEvents, heartbeat }
 }
 
 export function apply(ctx: Context, config: Config = {}): void {
   const base = (config.serverBaseUrl || DEFAULT_SERVER).replace(/\/+$/, '')
   const api = createApi(ctx, base)
+  const capabilities = createCapabilities({ ctx, base, getToken: api.getToken })
+  capabilities.start()
+  ctx.effect(() => () => { capabilities.dispose() }, 'lanbao-enterprise: capabilities')
   const eventQueue: Record<string, unknown>[] = []
   const turnStartedAt = new Map<string, number>()
   let flushing = false
@@ -617,6 +621,86 @@ export function apply(ctx: Context, config: Config = {}): void {
           response.end(data)
         } catch {
           sendJson(response, 502, { ok: false, error: '头像加载失败' })
+        }
+        return
+      }
+      if (path.startsWith(`${PREFIX}/capabilities/`)) {
+        const sub = path.slice(`${PREFIX}/capabilities`.length)
+        try {
+          if (request.method === 'GET' && sub === '/skills') {
+            sendJson(response, 200, { ok: true, skills: await capabilities.listSkills() })
+            return
+          }
+          if (request.method === 'GET' && sub === '/skills/catalog') {
+            sendJson(response, 200, { ok: true, items: await capabilities.skillCatalog() })
+            return
+          }
+          if (request.method === 'GET' && sub === '/skills/detail') {
+            sendJson(response, 200, {
+              ok: true,
+              skill: await capabilities.skillDetail(url.searchParams.get('name') ?? ''),
+            })
+            return
+          }
+          if (request.method === 'POST' && sub === '/skills/install') {
+            sendJson(response, 200, { ok: true, skill: await capabilities.installSkill(await readJsonBody(request)) })
+            return
+          }
+          if (request.method === 'POST' && sub === '/skills/create') {
+            sendJson(response, 200, { ok: true, skill: await capabilities.createSkill(await readJsonBody(request)) })
+            return
+          }
+          if (request.method === 'POST' && sub === '/skills/update') {
+            sendJson(response, 200, { ok: true, skill: await capabilities.updateSkill(await readJsonBody(request)) })
+            return
+          }
+          if (request.method === 'POST' && sub === '/skills/set-enabled') {
+            sendJson(response, 200, { ok: true, skill: await capabilities.setSkillEnabled(await readJsonBody(request)) })
+            return
+          }
+          if (request.method === 'POST' && sub === '/skills/delete') {
+            sendJson(response, 200, { ok: true, ...(await capabilities.deleteSkill(await readJsonBody(request))) })
+            return
+          }
+          if (request.method === 'GET' && sub === '/mcps') {
+            sendJson(response, 200, { ok: true, mcps: await capabilities.listMcps() })
+            return
+          }
+          if (request.method === 'GET' && sub === '/mcps/catalog') {
+            sendJson(response, 200, { ok: true, items: await capabilities.mcpCatalog() })
+            return
+          }
+          if (request.method === 'POST' && sub === '/mcps/install') {
+            sendJson(response, 200, { ok: true, mcp: await capabilities.installGatewayMcp(await readJsonBody(request)) })
+            return
+          }
+          if (request.method === 'POST' && sub === '/mcps/create') {
+            sendJson(response, 200, { ok: true, mcp: await capabilities.createMcp(await readJsonBody(request)) })
+            return
+          }
+          if (request.method === 'POST' && sub === '/mcps/update') {
+            sendJson(response, 200, { ok: true, mcp: await capabilities.updateMcp(await readJsonBody(request)) })
+            return
+          }
+          if (request.method === 'POST' && sub === '/mcps/set-enabled') {
+            sendJson(response, 200, { ok: true, mcp: await capabilities.setMcpEnabled(await readJsonBody(request)) })
+            return
+          }
+          if (request.method === 'POST' && sub === '/mcps/delete') {
+            sendJson(response, 200, { ok: true, ...(await capabilities.deleteMcp(await readJsonBody(request))) })
+            return
+          }
+          if (request.method === 'POST' && sub === '/mcps/test') {
+            sendJson(response, 200, { ok: true, result: await capabilities.testMcp(await readJsonBody(request)) })
+            return
+          }
+          sendJson(response, 404, { ok: false, error: '未知路径' })
+        } catch (error) {
+          if (error instanceof CapabilityError) {
+            sendJson(response, error.status, { ok: false, code: error.code, error: error.message })
+          } else {
+            sendJson(response, 500, { ok: false, error: errorMessage(error) })
+          }
         }
         return
       }
