@@ -697,6 +697,13 @@ export function apply(ctx: Context, config: Config = {}): void {
             })
             return
           }
+          if (request.method === 'POST' && sub === '/skills/open-directory') {
+            sendJson(response, 200, {
+              ok: true,
+              ...(await capabilities.openSkillDirectory(await readJsonBodyWithLimit(request, MAX_CAP_BODY_BYTES))),
+            })
+            return
+          }
           if (request.method === 'POST' && sub === '/skills/import-zip') {
             sendJson(response, 200, {
               ok: true,

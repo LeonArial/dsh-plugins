@@ -5,6 +5,7 @@
  * - 把启用的技能注册到 dsh 的 skills 服务，把连接器注册到 mcpManager；
  * - 支持本地新建、编辑、启停、删除和测试连接。
  */
+import { execFile } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { chmod, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
@@ -436,6 +437,18 @@ function sameMcpDefinition(entry: StoredMcp, item: ScannedMcpServer): boolean {
       && JSON.stringify(entry.args ?? []) === JSON.stringify(item.args ?? [])
   }
   return entry.url === item.url
+}
+
+function openDirectory(directory: string): Promise<void> {
+  const command = process.platform === 'darwin'
+    ? 'open'
+    : process.platform === 'win32' ? 'explorer' : 'xdg-open'
+  return new Promise((resolve, reject) => {
+    execFile(command, [directory], (error) => {
+      if (error) reject(error)
+      else resolve()
+    })
+  })
 }
 
 function sanitizeBaseName(value: string): string {
@@ -1133,6 +1146,27 @@ export function createCapabilities(options: CapabilitiesOptions) {
     }
   }
 
+  async function openSkillDirectory(body: Record<string, unknown>) {
+    await ready
+    const name = textValue(body.name)
+    const entry = findSkill(name)
+    if (!entry) throw new CapabilityError('技能不存在', 404, 'skill_not_found')
+    const directory = skillDirectory(name)
+    let info
+    try {
+      info = await stat(directory)
+    } catch {
+      throw new CapabilityError('技能目录不存在，请重新安装')
+    }
+    if (!info.isDirectory()) throw new CapabilityError('技能目录不存在')
+    try {
+      await openDirectory(directory)
+    } catch (error) {
+      throw new CapabilityError(error instanceof Error ? `无法打开目录：${error.message}` : '无法打开目录')
+    }
+    return { name, path: directory }
+  }
+
   async function importSkillZip(body: Record<string, unknown>) {
     return exclusive(async () => {
       await ready
@@ -1553,6 +1587,7 @@ export function createCapabilities(options: CapabilitiesOptions) {
     skillHubDetail,
     skillHubFile,
     readLocalSkillFile,
+    openSkillDirectory,
     importSkillZip,
     scanAgentSkills,
     importScannedSkill,

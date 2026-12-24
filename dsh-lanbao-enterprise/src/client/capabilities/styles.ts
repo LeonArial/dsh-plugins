@@ -182,6 +182,15 @@ const CSS = `
 .lb-cap-file-card-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .lb-cap-file-card-head .lb-cap-input { flex: 1; min-width: 0; }
 .lb-cap-file-binary { padding: 8px 10px; border: 1px dashed var(--lb-cap-border-strong); border-radius: 8px; color: var(--lb-cap-muted); font-size: 12px; }
+.lb-cap-file-editor { min-height: 0; }
+.lb-cap-tree-card { max-height: 260px; overflow-y: auto; padding: 6px; border: 1px solid var(--lb-cap-border); border-radius: 10px; background: var(--lb-cap-surface-soft); }
+.lb-cap-tree-list { list-style: none; margin: 0; padding: 0; }
+.lb-cap-tree-row { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 26px; padding-right: 8px; border-radius: 6px; font-size: 12.5px; }
+.lb-cap-tree-row:hover { background: var(--lb-cap-surface); }
+.lb-cap-tree-dir-icon { display: inline-flex; align-items: center; flex: none; color: var(--lb-cap-muted); }
+.lb-cap-tree-file-icon { flex: none; color: var(--lb-cap-muted); }
+.lb-cap-tree-name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-cap-tree-size { flex: none; color: var(--lb-cap-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .lb-cap-import-section { display: grid; gap: 10px; min-width: 0; }
 .lb-cap-import-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 600; color: var(--lb-cap-muted); }
 .lb-cap-dropzone { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 18px 16px; border: 1px dashed var(--lb-cap-border-strong);

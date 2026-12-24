@@ -252,6 +252,10 @@ export async function importScannedSkill(id: string): Promise<StoredSkill> {
   return (await post<{ skill: StoredSkill }>('/skills/import-scanned', { id })).skill
 }
 
+export async function openSkillDirectory(name: string): Promise<void> {
+  await post('/skills/open-directory', { name })
+}
+
 export async function setSkillEnabled(name: string, enabled: boolean): Promise<StoredSkill> {
   return (await post<{ skill: StoredSkill }>('/skills/set-enabled', { name, enabled })).skill
 }

@@ -10,6 +10,7 @@ import {
   Checkbox,
   IconDownloadOutlineRegular,
   IconEditOutlineRegular,
+  IconFolderOpenOutlineRegular,
   IconPlusOutlineRegular,
   IconRefreshOutlineRegular,
   IconSearchOutlineRegular,
@@ -38,6 +39,7 @@ import {
   importSkillZip,
   installMcp,
   installSkill,
+  openSkillDirectory,
   scanAgentSkills,
   scanLocalMcps,
   setMcpEnabled,
@@ -55,6 +57,7 @@ import {
   type StoredMcp,
   type StoredSkill,
 } from './api.ts'
+import { SkillFileTree } from './FileTree.tsx'
 import { KeyValueEditor, type KeyValueRow } from './KeyValueEditor.tsx'
 import { MarkdownView } from './Markdown.tsx'
 import { SkillDetailView, type SkillDetailTarget } from './SkillDetailView.tsx'
@@ -406,6 +409,17 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
     )
   }
 
+  async function handleOpenSkillDirectory(skill: StoredSkill): Promise<void> {
+    setBusyKey(`skill-dir:${skill.name}`)
+    try {
+      await openSkillDirectory(skill.name)
+    } catch (error) {
+      showToast(errorText(error))
+    } finally {
+      if (alive.current) setBusyKey(null)
+    }
+  }
+
   async function handleDeleteMcp(entry: StoredMcp): Promise<void> {
     if (!window.confirm(`删除连接器「${entry.displayName || entry.serverName}」？只会从本机移除。`)) return
     await runAction(`mcp-delete:${entry.serverName}`, () => deleteMcp(entry.serverName), '已删除')
@@ -433,14 +447,9 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
   async function openEditSkill(name: string): Promise<void> {
     try {
       const detail = await fetchSkillDetail(name)
-      const contentMap = new Map((detail.extraFiles ?? []).map((file) => [file.path, file.content ?? '']))
       const files: SkillEditorFile[] = (detail.files ?? [])
         .filter((file) => file.path.toLowerCase() !== 'skill.md')
-        .map((file) => {
-          const content = contentMap.get(file.path)
-          if (content !== undefined) return { path: file.path, content }
-          return { path: file.path, keep: true, binary: true, size: file.size }
-        })
+        .map((file) => ({ path: file.path, size: file.size, binary: file.text === false }))
       setSkillForm({
         mode: 'edit',
         source: detail.source,
@@ -537,7 +546,7 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
           validationError = `文件内容超过 512KB：${path}`
           break
         }
-        picked.push({ path, content: await file.text() })
+        picked.push({ path, content: await file.text(), size: file.size })
       } else {
         if (file.size > 10 * 1024 * 1024) {
           validationError = `文件超过 10MB 上限：${path}`
@@ -665,11 +674,14 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
         whenToUse: skillForm.whenToUse.trim() || undefined,
         modelInvocable: skillForm.modelInvocable,
         userInvocable: skillForm.userInvocable,
-        files: skillForm.files.map((file) => {
-          if (file.keep) return { path: file.path.trim(), keep: true }
-          if (typeof file.base64 === 'string') return { path: file.path.trim(), base64: file.base64 }
-          return { path: file.path.trim(), content: file.content ?? '' }
-        }),
+        ...(skillForm.mode === 'create'
+          ? {
+            files: skillForm.files.map((file) => {
+              if (typeof file.base64 === 'string') return { path: file.path.trim(), base64: file.base64 }
+              return { path: file.path.trim(), content: file.content ?? '' }
+            }),
+          }
+          : {}),
       }
       if (skillForm.mode === 'create') {
         await createSkill(payload)
@@ -890,6 +902,15 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
                 onClick={() => { void openEditSkill(skill.name) }}
               >
                 编辑
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<IconFolderOpenOutlineRegular size={14} />}
+                disabled={busyKey !== null}
+                onClick={() => { void handleOpenSkillDirectory(skill) }}
+              >
+                打开目录
               </Button>
               <Button
                 variant="ghost"
@@ -1175,78 +1196,34 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
             <section className="lb-cap-section">
               <h3 className="lb-cap-section-title">
                 <span>附加文件</span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  icon={<IconUploadOutlineRegular size={14} />}
-                  disabled={skillForm.busy}
-                  onClick={() => { fileInputRef.current?.click() }}
-                >
-                  选择文件
-                </Button>
+                {skillForm.mode === 'create' && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    icon={<IconUploadOutlineRegular size={14} />}
+                    disabled={skillForm.busy}
+                    onClick={() => { fileInputRef.current?.click() }}
+                  >
+                    选择文件
+                  </Button>
+                )}
               </h3>
-              <input
-                ref={fileInputRef}
-                type="file"
-                multiple
-                hidden
-                onChange={(event) => { void handlePickSkillFiles(event) }}
-              />
+              {skillForm.mode === 'create' && (
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  hidden
+                  onChange={(event) => { void handlePickSkillFiles(event) }}
+                />
+              )}
               {skillForm.files.length === 0 ? (
-                <div className="lb-cap-row-meta">选择 references、scripts、图片等资源文件加入技能</div>
+                <div className="lb-cap-row-meta">
+                  {skillForm.mode === 'create' ? '选择 references、scripts、图片等资源文件加入技能' : '该技能没有附加文件'}
+                </div>
               ) : (
-                <div className="lb-cap-file-editor">
-                  {skillForm.files.map((file, index) => (
-                    <div className="lb-cap-file-card" key={index}>
-                      <div className="lb-cap-file-card-head">
-                        <Input
-                          className="lb-cap-input"
-                          value={file.path}
-                          disabled={skillForm.busy || (file.binary === true && file.keep === true)}
-                          placeholder="文件路径，例如 references/guide.md"
-                          aria-label={`附加文件路径 ${index + 1}`}
-                          onChange={(event) => {
-                            const files = skillForm.files.map((item, itemIndex) =>
-                              itemIndex === index ? { ...item, path: event.target.value } : item)
-                            setSkillForm({ ...skillForm, files })
-                          }}
-                        />
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="lb-cap-icon-btn lb-cap-danger"
-                          icon={<IconTrashOutlineRegular size={14} />}
-                          aria-label={`删除附加文件 ${index + 1}`}
-                          disabled={skillForm.busy}
-                          onClick={() => {
-                            setSkillForm({
-                              ...skillForm,
-                              files: skillForm.files.filter((_, itemIndex) => itemIndex !== index),
-                            })
-                          }}
-                        />
-                      </div>
-                      {file.binary ? (
-                        <div className="lb-cap-file-binary">
-                          二进制文件{typeof file.size === 'number' ? ` · ${formatBytes(file.size)}` : ''}
-                        </div>
-                      ) : (
-                        <textarea
-                          className="lb-cap-textarea is-code"
-                          rows={5}
-                          value={file.content ?? ''}
-                          disabled={skillForm.busy}
-                          placeholder="文件内容"
-                          aria-label={`附加文件内容 ${index + 1}`}
-                          onChange={(event) => {
-                            const files = skillForm.files.map((item, itemIndex) =>
-                              itemIndex === index ? { ...item, content: event.target.value } : item)
-                            setSkillForm({ ...skillForm, files })
-                          }}
-                        />
-                      )}
-                    </div>
-                  ))}
+                <div className="lb-cap-tree-card">
+                  <SkillFileTree files={skillForm.files} />
                 </div>
               )}
             </section>
