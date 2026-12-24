@@ -317,6 +317,7 @@ function agentSkillRoots(): { source: string; dir: string }[] {
     { source: 'Continue', dir: join(home, '.continue', 'skills') },
     { source: 'OpenCode', dir: join(home, '.config', 'opencode', 'skills') },
     { source: 'Qwen Code', dir: join(home, '.qwen', 'skills') },
+    { source: 'CC Switch', dir: join(home, '.cc-switch', 'skills') },
   ]
 }
 
