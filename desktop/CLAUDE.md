@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 插件代码负责登录、模型代理、账号入口、审计上报和品牌界面。
 - `desktop/macos/` 负责复制官方 dsh 应用、改名、打补丁、打包插件、签名、公证、生成 DMG/更新 feed 和上传 S3。
 
-上游 dsh 源码不修改；基线当前为 `dsh-v0.3.0-rc.1`。
+上游 dsh 源码不修改；基线当前为 `dsh-v0.3.0-rc.5`。
 
 ## 目录
 
@@ -50,7 +50,7 @@ python3 -m py_compile macos/upload-mac-update-feed.py
 
 在构建 Mac 上安装或更新官方 dsh 到目标版本，完全退出客户端；同时把 `deepseek-harness` checkout 到对应 tag，并把四个插件的 `engines.dsh` 与 `@deepseek-ai/*` devDependencies 同步到同一版本，重新 `pnpm install`、typecheck/build。
 
-`engines.dsh` 直接用安装版 dsh 的版本范围，例如 `>=0.3.0-rc.1 <0.4.0`。范围不覆盖运行版本时，客户端会直接提示插件不兼容并拒绝加载。
+`engines.dsh` 直接用安装版 dsh 的版本范围，例如 `>=0.3.0-rc.5 <0.4.0`。范围不覆盖运行版本时，客户端会直接提示插件不兼容并拒绝加载。
 
 ### 2. 生成测试外壳
 

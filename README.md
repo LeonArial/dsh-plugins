@@ -57,8 +57,8 @@ CLI="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
 
 ### 兼容性
 
-- `engines.dsh` 限定 `>=0.3.0-rc.1 <0.4.0`，类型依赖固定在 `0.3.0-rc.1`
-- 已在 0.3.0-rc.1 上验证：`settings.onboarding`、`sidebar.brand.*`、`conversation.hero.brand.mark` 仍可用；欢迎页品牌位不再传 `className`
+- `engines.dsh` 限定 `>=0.3.0-rc.5 <0.4.0`，类型依赖固定在 `0.3.0-rc.5`
+- 已在 0.3.0-rc.5 上验证：`settings.onboarding`、`sidebar.brand.*`、`conversation.hero.brand.mark` 仍可用；欢迎页品牌位不再传 `className`
 - 升级 dsh 时重点核对：插槽契约、欢迎页 DOM 结构、引导步骤排序
 
 ## 开发
@@ -66,7 +66,7 @@ CLI="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
 ```sh
 cd <插件目录>
 pnpm install
-pnpm typecheck   # 用 0.3.0-rc.1 的类型包校验插槽名和属性
+pnpm typecheck   # 用 0.3.0-rc.5 的类型包校验插槽名和属性
 pnpm build       # 产出 lib/index.js、lib/client.js、lib/assets/
 ```
 

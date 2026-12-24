@@ -1,3 +1,10 @@
 # pnpm 默认拦截依赖的安装脚本。esbuild 的脚本用于校验并启用平台二进制，这里显式放行。
 allowBuilds:
   esbuild: true
+minimumReleaseAgeExclude:
+  - '@deepseek-ai/dsh-client-ui-conversation@0.3.0-rc.5'
+  - '@deepseek-ai/dsh-client-ui-primitives@0.3.0-rc.5'
+  - '@deepseek-ai/dsh-client-ui-renderer@0.3.0-rc.5'
+  - '@deepseek-ai/dsh-client-ui-settings@0.3.0-rc.5'
+  - '@deepseek-ai/dsh-client-ui-sidebar@0.3.0-rc.5'
+  - '@deepseek-ai/dsh-client-ui-slots@0.3.0-rc.5'
