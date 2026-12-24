@@ -5,20 +5,26 @@
  */
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type { MainPanelId } from '@deepseek-ai/dsh-client-ui-layout/client'
-import { IconSkillOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
+import { IconDatabaseOutlineRegular, IconSkillOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import { AccountLauncher } from './AccountLauncher.tsx'
 import { AccountSettingsSection } from './AccountSettingsSection.tsx'
 import { CapabilitiesPage } from './capabilities/CapabilitiesPage.tsx'
+import { KnowledgePage } from './knowledge/KnowledgePage.tsx'
 
 export const inject = ['slots']
 
 const CAPABILITIES_PANEL_ID = 'lanbao-capabilities' as MainPanelId
+const KNOWLEDGE_PANEL_ID = 'lanbao-knowledge' as MainPanelId
 
 function CapabilitiesIcon({ size }: { size: number }) {
   return <IconSkillOutlineRegular size={size} />
+}
+
+function KnowledgeIcon({ size }: { size: number }) {
+  return <IconDatabaseOutlineRegular size={size} />
 }
 
 export function apply(ctx: ClientContext): void {
@@ -43,4 +49,14 @@ export function apply(ctx: ClientContext): void {
       order: 30,
       label: '技能·连接器',
     }, CapabilitiesIcon))
+  // 知识库主面板与侧边栏入口。
+  ctx.slots.inject('main', () =>
+    ctx.slots.register({ name: 'main', key: KNOWLEDGE_PANEL_ID }, KnowledgePage))
+  ctx.slots.inject('sidebar.panellist', () =>
+    ctx.slots.register({
+      name: 'sidebar.panellist',
+      id: KNOWLEDGE_PANEL_ID,
+      order: 31,
+      label: '知识库',
+    }, KnowledgeIcon))
 }

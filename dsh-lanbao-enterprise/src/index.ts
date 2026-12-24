@@ -16,6 +16,7 @@ import { dirname, join } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-host-webserver'
 import { CapabilityError, createCapabilities } from './capabilities.ts'
+import { createKnowledge } from './knowledge.ts'
 
 interface AuditSession {
   id?: unknown
@@ -472,8 +473,27 @@ export function apply(ctx: Context, config: Config = {}): void {
   const base = (config.serverBaseUrl || DEFAULT_SERVER).replace(/\/+$/, '')
   const api = createApi(ctx, base)
   const capabilities = createCapabilities({ ctx, base, getToken: api.getToken })
+  const knowledge = createKnowledge({ base, getToken: api.getToken })
   capabilities.start()
   ctx.effect(() => () => { capabilities.dispose() }, 'lanbao-enterprise: capabilities')
+  // 内置知识库 MCP 连接器：凭证模板在登录后自动解析并建立连接。
+  ctx.inject(['mcpManager'], (scope) => {
+    const manager = scope.get('mcpManager') as {
+      register(name: string, entry: Record<string, unknown>): () => void
+    } | undefined
+    if (!manager) return
+    try {
+      const dispose = manager.register('lanbao-knowledge', {
+        transport: 'streamable-http',
+        url: `${base}/api/v1/desktop/knowledge/mcp`,
+        headers: { Authorization: 'Bearer ${credential:LANBAO_ACCESS_TOKEN}' },
+        toolLoading: 'eager',
+      })
+      scope.effect(() => () => { dispose() }, 'lanbao-enterprise: knowledge mcp')
+    } catch (error) {
+      console.warn('[lanbao-enterprise] 知识库连接器注册失败：', error)
+    }
+  })
   const eventQueue: Record<string, unknown>[] = []
   const turnStartedAt = new Map<string, number>()
   let flushing = false
@@ -630,6 +650,11 @@ export function apply(ctx: Context, config: Config = {}): void {
         } catch {
           sendJson(response, 502, { ok: false, error: '头像加载失败' })
         }
+        return
+      }
+      if (path.startsWith(`${PREFIX}/knowledge/`)) {
+        const subPath = path.slice(`${PREFIX}/knowledge`.length)
+        await knowledge.handle(request, response, subPath, url)
         return
       }
       if (path.startsWith(`${PREFIX}/capabilities/`)) {
