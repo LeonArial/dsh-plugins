@@ -48,9 +48,9 @@ python3 -m py_compile macos/upload-mac-update-feed.py
 
 ### 1. 准备新 dsh
 
-在构建 Mac 上安装或更新官方 dsh 到目标版本，完全退出客户端；同时把 `deepseek-harness` checkout 到对应 tag，并把四个插件的 `engines.dsh` 与 `@deepseek-ai/*` devDependencies 同步到同一版本，重新 `pnpm install`、typecheck/build。
+在构建 Mac 上安装或更新官方 dsh 到目标版本，完全退出客户端；同时把 `deepseek-harness` checkout 到对应 tag，并把四个插件的 `@deepseek-ai/*` devDependencies 同步到同一版本，重新 `pnpm install`、typecheck/build。`engines.dsh` 保持兼容整个 0.3.x，不随小版本收窄。
 
-`engines.dsh` 直接用安装版 dsh 的版本范围，例如 `>=0.3.0-rc.5 <0.4.0`。范围不覆盖运行版本时，客户端会直接提示插件不兼容并拒绝加载。
+`engines.dsh` 直接用安装版 dsh 的版本范围，例如 `>=0.3.0-rc.1 <0.4.0`。范围不覆盖运行版本时，客户端会直接提示插件不兼容并拒绝加载。
 
 ### 2. 生成测试外壳
 

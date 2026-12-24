@@ -57,8 +57,8 @@ CLI="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
 
 ### 兼容性
 
-- `engines.dsh` 限定 `>=0.3.0-rc.5 <0.4.0`，类型依赖固定在 `0.3.0-rc.5`
-- 已在 0.3.0-rc.5 上验证：`settings.onboarding`、`sidebar.brand.*`、`conversation.hero.brand.mark` 仍可用；欢迎页品牌位不再传 `className`
+- `engines.dsh` 限定 `>=0.3.0-rc.1 <0.4.0`，类型依赖固定在 `0.3.0-rc.5`
+- 0.3.0-rc.1 到 rc.5 之间插件使用的插槽与接口无破坏性变化；`settings.onboarding`、`sidebar.brand.*`、`conversation.hero.brand.mark` 仍可用，欢迎页品牌位不传 `className`
 - 升级 dsh 时重点核对：插槽契约、欢迎页 DOM 结构、引导步骤排序
 
 ## 开发
