@@ -10,6 +10,8 @@ import { chmod, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'no
 import { homedir } from 'node:os'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
+import { scanMcpConfigs, type ScannedMcpServer } from './mcpScan.ts'
+import { parseSkillFrontmatter, parseSkillZip } from './skillPackage.ts'
 
 const SKILL_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const MAX_SKILL_NAME_LENGTH = 64
@@ -59,8 +61,47 @@ interface StoredSkill {
 
 interface ExtraSkillFile {
   path: string
-  content: string
+  content?: string
+  base64?: string
+  keep?: boolean
 }
+
+interface AgentSkillCandidate {
+  id: string
+  name: string
+  displayName: string
+  description: string
+  whenToUse: string
+  modelInvocable: boolean
+  userInvocable: boolean
+  source: string
+  path: string
+  directory: string | null
+  fileCount: number
+  size: number
+}
+
+interface ScannedAgentSkill {
+  id: string
+  name: string
+  displayName: string
+  description: string
+  source: string
+  path: string
+  fileCount: number
+  size: number
+  imported: boolean
+}
+
+const MAX_SKILL_FILES = 300
+const MAX_SKILL_FILE_BYTES = 512 * 1024
+const MAX_SKILL_BINARY_BYTES = 10 * 1024 * 1024
+const MAX_SKILL_TOTAL_BYTES = 20 * 1024 * 1024
+const TEXT_EXTENSIONS = new Set([
+  '.md', '.mdx', '.txt', '.py', '.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx', '.json',
+  '.yaml', '.yml', '.toml', '.ini', '.cfg', '.conf', '.sh', '.bash', '.zsh', '.html',
+  '.htm', '.css', '.scss', '.xml', '.csv', '.sql', '.env', '.svg',
+])
 
 interface StoredMcp {
   serverName: string
@@ -198,10 +239,11 @@ function buildSkillMarkdown(
   return body ? `${lines.join('\n')}\n${body}\n` : `${lines.join('\n')}\n`
 }
 
-function normalizeExtraFiles(value: unknown): ExtraSkillFile[] {
+function normalizeExtraFiles(value: unknown, options?: { allowKeep?: boolean }): ExtraSkillFile[] {
   if (!Array.isArray(value)) return []
   const seen = new Set<string>(['skill.md'])
   const files: ExtraSkillFile[] = []
+  let binaryTotal = 0
   for (const item of value) {
     if (item === null || typeof item !== 'object') continue
     const record = item as Record<string, unknown>
@@ -218,18 +260,182 @@ function normalizeExtraFiles(value: unknown): ExtraSkillFile[] {
     if (key === 'skill.md') throw new CapabilityError('附加文件不能覆盖 SKILL.md')
     if (seen.has(key)) throw new CapabilityError(`附加文件路径重复：${path}`)
     seen.add(key)
-    const content = typeof record.content === 'string' ? record.content : ''
-    if (Buffer.byteLength(content, 'utf8') > 512 * 1024) {
-      throw new CapabilityError(`文件内容超过 512KB：${path}`)
+    if (record.keep === true) {
+      if (!options?.allowKeep) throw new CapabilityError(`无法保留不存在的文件：${path}`)
+      files.push({ path, keep: true })
+    } else if (typeof record.base64 === 'string') {
+      const buffer = Buffer.from(record.base64, 'base64')
+      if (buffer.byteLength > MAX_SKILL_BINARY_BYTES) {
+        throw new CapabilityError(`文件超过 10MB 上限：${path}`)
+      }
+      binaryTotal += buffer.byteLength
+      if (binaryTotal > MAX_SKILL_TOTAL_BYTES) throw new CapabilityError('附加文件总大小超过 20MB 上限')
+      files.push({ path, base64: record.base64 })
+    } else {
+      const content = typeof record.content === 'string' ? record.content : ''
+      if (Buffer.byteLength(content, 'utf8') > MAX_SKILL_FILE_BYTES) {
+        throw new CapabilityError(`文件内容超过 512KB：${path}`)
+      }
+      files.push({ path, content })
     }
-    files.push({ path, content })
-    if (files.length > 50) throw new CapabilityError('附加文件数量不能超过 50 个')
+    if (files.length > MAX_SKILL_FILES) throw new CapabilityError(`附加文件数量不能超过 ${MAX_SKILL_FILES} 个`)
   }
   return files
 }
 
+function isLikelyTextPath(path: string, size: number): boolean {
+  if (size > 200 * 1024) return false
+  const lowered = path.toLowerCase()
+  const base = lowered.slice(lowered.lastIndexOf('/') + 1)
+  if (!base.includes('.')) return true
+  return TEXT_EXTENSIONS.has(`.${base.split('.').pop() ?? ''}`)
+}
+
 function isSafeName(name: string): boolean {
   return SKILL_NAME_RE.test(name) && name.length <= MAX_SKILL_NAME_LENGTH
+}
+
+function metaBool(value: string | boolean | undefined, fallback: boolean): boolean {
+  if (typeof value === 'boolean') return value
+  if (typeof value === 'string') {
+    const lowered = value.trim().toLowerCase()
+    if (['true', 'yes', 'on', '1'].includes(lowered)) return true
+    if (['false', 'no', 'off', '0'].includes(lowered)) return false
+  }
+  return fallback
+}
+
+function agentSkillRoots(): { source: string; dir: string }[] {
+  const home = homedir()
+  return [
+    { source: 'Claude Code', dir: join(home, '.claude', 'skills') },
+    { source: 'Codex', dir: join(process.env.CODEX_HOME || join(home, '.codex'), 'skills') },
+    { source: 'Gemini CLI', dir: join(home, '.gemini', 'skills') },
+    { source: 'Cursor', dir: join(home, '.cursor', 'skills') },
+    { source: 'Windsurf', dir: join(home, '.windsurf', 'skills') },
+    { source: 'Continue', dir: join(home, '.continue', 'skills') },
+    { source: 'OpenCode', dir: join(home, '.config', 'opencode', 'skills') },
+    { source: 'Qwen Code', dir: join(home, '.qwen', 'skills') },
+  ]
+}
+
+async function collectDirectoryStats(root: string): Promise<{ files: number; size: number }> {
+  let files = 0
+  let size = 0
+  async function walk(directory: string): Promise<void> {
+    const entries = await readdir(directory, { withFileTypes: true }).catch(() => [])
+    for (const entry of entries) {
+      if (entry.name.startsWith('.')) continue
+      const full = join(directory, entry.name)
+      if (entry.isDirectory()) {
+        await walk(full)
+      } else if (entry.isFile()) {
+        const info = await stat(full).catch(() => null)
+        if (!info) continue
+        files += 1
+        size += info.size
+      }
+    }
+  }
+  await walk(root)
+  return { files, size }
+}
+
+async function collectDirectoryFiles(root: string): Promise<{ path: string; data: Buffer }[]> {
+  const result: { path: string; data: Buffer }[] = []
+  let total = 0
+  async function walk(directory: string, prefix: string): Promise<void> {
+    const entries = await readdir(directory, { withFileTypes: true })
+    for (const entry of entries) {
+      if (entry.name.startsWith('.')) continue
+      const full = join(directory, entry.name)
+      const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name
+      if (entry.isDirectory()) {
+        await walk(full, relativePath)
+      } else if (entry.isFile()) {
+        const info = await stat(full)
+        if (info.size > MAX_SKILL_BINARY_BYTES) {
+          throw new CapabilityError(`文件超过 10MB 上限：${relativePath}`)
+        }
+        total += info.size
+        if (total > MAX_SKILL_TOTAL_BYTES) throw new CapabilityError('技能目录总大小超过 20MB 上限')
+        result.push({ path: relativePath, data: await readFile(full) })
+        if (result.length > MAX_SKILL_FILES) {
+          throw new CapabilityError(`文件数量超过 ${MAX_SKILL_FILES} 个上限`)
+        }
+      }
+    }
+  }
+  await walk(root, '')
+  return result
+}
+
+async function scanAgentSkillCandidates(): Promise<AgentSkillCandidate[]> {
+  const candidates: AgentSkillCandidate[] = []
+  for (const root of agentSkillRoots()) {
+    let entries
+    try {
+      entries = await readdir(root.dir, { withFileTypes: true })
+    } catch {
+      continue
+    }
+    for (const entry of entries.sort((left, right) => left.name.localeCompare(right.name))) {
+      if (entry.name.startsWith('.')) continue
+      let directory: string | null = null
+      let mdPath: string
+      if (entry.isDirectory()) {
+        directory = join(root.dir, entry.name)
+        mdPath = join(directory, 'SKILL.md')
+        try {
+          const info = await stat(mdPath)
+          if (!info.isFile()) continue
+        } catch {
+          continue
+        }
+      } else if (entry.isFile() && entry.name.toLowerCase().endsWith('.md')) {
+        mdPath = join(root.dir, entry.name)
+      } else {
+        continue
+      }
+      let raw: string
+      try {
+        raw = await readFile(mdPath, 'utf8')
+      } catch {
+        continue
+      }
+      const parsed = parseSkillFrontmatter(raw)
+      const name = textValue(parsed.data.name) || (directory ? entry.name : entry.name.replace(/\.md$/i, ''))
+      if (!isSafeName(name)) continue
+      const stats = directory
+        ? await collectDirectoryStats(directory)
+        : { files: 1, size: Buffer.byteLength(raw, 'utf8') }
+      if (stats.files > MAX_SKILL_FILES || stats.size > MAX_SKILL_TOTAL_BYTES) continue
+      candidates.push({
+        id: mdPath,
+        name,
+        displayName: textValue(parsed.data.display_name) || textValue(parsed.data.displayName) || name,
+        description: textValue(parsed.data.description) || name,
+        whenToUse: textValue(parsed.data.whenToUse) || textValue(parsed.data.when_to_use),
+        modelInvocable: !metaBool(parsed.data['disable-model-invocation'], false),
+        userInvocable: metaBool(parsed.data['user-invocable'], true),
+        source: root.source,
+        path: mdPath,
+        directory,
+        fileCount: stats.files,
+        size: stats.size,
+      })
+    }
+  }
+  return candidates
+}
+
+function sameMcpDefinition(entry: StoredMcp, item: ScannedMcpServer): boolean {
+  if (entry.transport !== item.transport) return false
+  if (item.transport === 'stdio') {
+    return entry.command === item.command
+      && JSON.stringify(entry.args ?? []) === JSON.stringify(item.args ?? [])
+  }
+  return entry.url === item.url
 }
 
 function sanitizeBaseName(value: string): string {
@@ -551,10 +757,30 @@ export function createCapabilities(options: CapabilitiesOptions) {
     }
   }
 
+  async function readKeepBuffers(name: string, extraFiles: ExtraSkillFile[]): Promise<Map<string, Buffer>> {
+    const result = new Map<string, Buffer>()
+    const directory = skillDirectory(name)
+    for (const file of extraFiles) {
+      if (!file.keep) continue
+      const target = safeTarget(directory, file.path)
+      let info
+      try {
+        info = await stat(target)
+      } catch {
+        throw new CapabilityError(`保留的文件不存在：${file.path}`)
+      }
+      if (!info.isFile()) throw new CapabilityError(`保留的文件不存在：${file.path}`)
+      if (info.size > MAX_SKILL_BINARY_BYTES) throw new CapabilityError(`文件超过 10MB 上限：${file.path}`)
+      result.set(file.path, await readFile(target))
+    }
+    return result
+  }
+
   async function writeLocalSkillTree(
     name: string,
     markdown: string,
     extraFiles: ExtraSkillFile[],
+    keptBuffers?: Map<string, Buffer>,
   ): Promise<void> {
     const directory = skillDirectory(name)
     await rm(directory, { recursive: true, force: true })
@@ -563,7 +789,15 @@ export function createCapabilities(options: CapabilitiesOptions) {
     for (const file of extraFiles) {
       const target = safeTarget(directory, file.path)
       await mkdir(dirname(target), { recursive: true })
-      await writeFile(target, file.content)
+      if (file.keep) {
+        const buffer = keptBuffers?.get(file.path)
+        if (!buffer) throw new CapabilityError(`保留的文件不存在：${file.path}`)
+        await writeFile(target, buffer)
+      } else if (typeof file.base64 === 'string') {
+        await writeFile(target, Buffer.from(file.base64, 'base64'))
+      } else {
+        await writeFile(target, file.content ?? '')
+      }
     }
   }
 
@@ -638,12 +872,13 @@ export function createCapabilities(options: CapabilitiesOptions) {
     const result: ExtraSkillFile[] = []
     for (const file of files) {
       if (file.path.toLowerCase() === 'skill.md') continue
-      if (result.length >= 50) break
+      if (!isLikelyTextPath(file.path, file.size)) continue
+      if (result.length >= 100) break
       try {
         const content = await readLocalSkillFile(name, file.path)
         result.push({ path: file.path, content: content.content })
       } catch {
-        // 二进制或超大文件不进入可编辑文本列表
+        // 无法按文本读取的文件不进入可编辑文本列表
       }
     }
     return result
@@ -800,9 +1035,10 @@ export function createCapabilities(options: CapabilitiesOptions) {
         modelInvocable,
         userInvocable,
       })
-      if (entry.source === 'local') {
-        const extraFiles = normalizeExtraFiles(body.files)
-        await writeLocalSkillTree(name, markdown, extraFiles)
+      if (Array.isArray(body.files)) {
+        const extraFiles = normalizeExtraFiles(body.files, { allowKeep: true })
+        const keptBuffers = await readKeepBuffers(name, extraFiles)
+        await writeLocalSkillTree(name, markdown, extraFiles, keptBuffers)
       } else {
         await writeFile(skillFile(name), markdown)
       }
@@ -865,8 +1101,11 @@ export function createCapabilities(options: CapabilitiesOptions) {
     } catch {
       // 文件缺失时仍返回元数据
     }
-    const files = await listSkillFiles(name)
-    const extraFiles = entry.source === 'local' ? await readLocalExtraFiles(name) : []
+    const files = (await listSkillFiles(name)).map((file) => ({
+      ...file,
+      text: isLikelyTextPath(file.path, file.size),
+    }))
+    const extraFiles = await readLocalExtraFiles(name)
     return { ...entry, instructions, files, extraFiles, registered: skillDisposers.has(name) }
   }
 
@@ -892,6 +1131,150 @@ export function createCapabilities(options: CapabilitiesOptions) {
       size: typeof data.size === 'number' ? data.size : 0,
       contentType: typeof data.contentType === 'string' ? data.contentType : 'text/plain',
     }
+  }
+
+  async function importSkillZip(body: Record<string, unknown>) {
+    return exclusive(async () => {
+      await ready
+      const base64 = textValue(body.base64)
+      if (!base64) throw new CapabilityError('请选择技能 zip 文件')
+      let parsed
+      try {
+        parsed = parseSkillZip(Buffer.from(base64, 'base64'))
+      } catch (error) {
+        throw new CapabilityError(error instanceof Error ? error.message : '技能包解析失败')
+      }
+      if (findSkill(parsed.name)) {
+        throw new CapabilityError(`技能「${parsed.name}」已存在，请先删除或重命名`, 409, 'skill_conflict')
+      }
+      await writeSkillFiles(parsed.name, parsed.files)
+      const timestamp = nowIso()
+      const entry: StoredSkill = {
+        name: parsed.name,
+        displayName: parsed.displayName || parsed.name,
+        description: parsed.description || parsed.name,
+        displayDescription: parsed.description || parsed.name,
+        whenToUse: parsed.whenToUse || undefined,
+        modelInvocable: parsed.modelInvocable,
+        userInvocable: parsed.userInvocable,
+        source: 'local',
+        enabled: true,
+        installedAt: timestamp,
+        updatedAt: timestamp,
+      }
+      state.skills.push(entry)
+      await persist()
+      try {
+        await registerSkill(entry)
+      } catch (error) {
+        console.warn(`[lanbao-enterprise] 技能 ${entry.name} 注册失败：`, error)
+      }
+      return { ...entry, registered: skillDisposers.has(entry.name) }
+    })
+  }
+
+  async function scanAgentSkills(): Promise<ScannedAgentSkill[]> {
+    await ready
+    const candidates = await scanAgentSkillCandidates()
+    return candidates.map((candidate) => ({
+      id: candidate.id,
+      name: candidate.name,
+      displayName: candidate.displayName,
+      description: candidate.description,
+      source: candidate.source,
+      path: candidate.path,
+      fileCount: candidate.fileCount,
+      size: candidate.size,
+      imported: state.skills.some((skill) => skill.name === candidate.name),
+    }))
+  }
+
+  async function importScannedSkill(body: Record<string, unknown>) {
+    return exclusive(async () => {
+      await ready
+      const id = textValue(body.id)
+      const candidates = await scanAgentSkillCandidates()
+      const target = candidates.find((candidate) => candidate.id === id)
+      if (!target) throw new CapabilityError('未找到该技能目录或文件，请重新扫描', 404, 'skill_scan_not_found')
+      if (findSkill(target.name)) {
+        throw new CapabilityError(`技能「${target.name}」已存在，请先删除或重命名`, 409, 'skill_conflict')
+      }
+      let files: { path: string; data: Buffer }[]
+      if (target.directory) {
+        files = await collectDirectoryFiles(target.directory)
+        if (!files.some((file) => file.path.toLowerCase() === 'skill.md')) {
+          throw new CapabilityError('技能目录缺少 SKILL.md')
+        }
+      } else {
+        files = [{ path: 'SKILL.md', data: await readFile(target.path) }]
+      }
+      await writeSkillFiles(target.name, files)
+      const timestamp = nowIso()
+      const entry: StoredSkill = {
+        name: target.name,
+        displayName: target.displayName,
+        description: target.description,
+        displayDescription: target.description,
+        whenToUse: target.whenToUse || undefined,
+        modelInvocable: target.modelInvocable,
+        userInvocable: target.userInvocable,
+        source: 'local',
+        enabled: true,
+        installedAt: timestamp,
+        updatedAt: timestamp,
+      }
+      state.skills.push(entry)
+      await persist()
+      try {
+        await registerSkill(entry)
+      } catch (error) {
+        console.warn(`[lanbao-enterprise] 技能 ${entry.name} 注册失败：`, error)
+      }
+      return { ...entry, registered: skillDisposers.has(entry.name) }
+    })
+  }
+
+  async function scanLocalMcps() {
+    await ready
+    const scanned = await scanMcpConfigs()
+    const localEntries = state.mcps.filter((entry) => entry.source === 'local')
+    return scanned.map((item) => ({
+      ...item,
+      imported: localEntries.some((entry) => sameMcpDefinition(entry, item)),
+    }))
+  }
+
+  async function importScannedMcp(body: Record<string, unknown>) {
+    return exclusive(async () => {
+      await ready
+      const id = textValue(body.id)
+      const scanned = await scanMcpConfigs()
+      const item = scanned.find((entry) => entry.id === id)
+      if (!item) throw new CapabilityError('未找到该连接器配置，请重新扫描', 404, 'mcp_scan_not_found')
+      if (!item.supported) throw new CapabilityError(item.reason || '该连接器类型暂不支持导入')
+      const serverName = deriveMcpName(item.name, 'local', item.name)
+      const timestamp = nowIso()
+      const entry: StoredMcp = {
+        serverName,
+        displayName: item.name,
+        description: item.description || `来自 ${item.source}`,
+        source: 'local',
+        enabled: true,
+        transport: item.transport,
+        url: item.url,
+        headers: item.headers,
+        command: item.command,
+        args: item.args ?? [],
+        env: item.env ?? {},
+        cwd: item.cwd,
+        installedAt: timestamp,
+        updatedAt: timestamp,
+      }
+      await registerMcp(entry)
+      state.mcps.push(entry)
+      await persist()
+      return { ...entry, registered: mcpDisposers.has(entry.serverName) }
+    })
   }
 
   async function listMcps() {
@@ -1170,6 +1553,11 @@ export function createCapabilities(options: CapabilitiesOptions) {
     skillHubDetail,
     skillHubFile,
     readLocalSkillFile,
+    importSkillZip,
+    scanAgentSkills,
+    importScannedSkill,
+    scanLocalMcps,
+    importScannedMcp,
     listMcps,
     mcpCatalog,
     installGatewayMcp,

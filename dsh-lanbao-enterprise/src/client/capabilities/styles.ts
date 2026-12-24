@@ -67,6 +67,7 @@ const CSS = `
 .lb-cap-status.is-bad { color: #b03a2e; }
 .lb-cap-status.is-bad .lb-cap-dot { background: #b03a2e; opacity: 1; }
 .lb-cap-empty { display: grid; place-items: center; gap: 12px; padding: 56px 16px; color: var(--lb-cap-muted); text-align: center; }
+.lb-cap-empty-compact { padding: 24px 12px; }
 .lb-cap-empty-actions { display: flex; align-items: center; gap: 10px; }
 .lb-cap-modal.lb-cap-modal { width: min(620px, calc(100vw - 48px)); max-height: calc(100vh - 48px); }
 .lb-cap-modal.lb-cap-modal.is-wide { width: min(780px, calc(100vw - 48px)); }
@@ -179,6 +180,12 @@ const CSS = `
 .lb-cap-file-card { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--lb-cap-border); border-radius: 10px; background: var(--lb-cap-surface-soft); }
 .lb-cap-file-card-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .lb-cap-file-card-head .lb-cap-input { flex: 1; min-width: 0; }
+.lb-cap-file-binary { padding: 8px 10px; border: 1px dashed var(--lb-cap-border-strong); border-radius: 8px; color: var(--lb-cap-muted); font-size: 12px; }
+.lb-cap-import-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px;
+  border: 1px solid var(--lb-cap-border); border-radius: 10px; background: var(--lb-cap-surface-soft); }
+.lb-cap-import-text { min-width: 0; flex: 1; }
+.lb-cap-import-list { display: grid; gap: 8px; max-height: 280px; overflow-y: auto; }
+.lb-cap-import-file { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--lb-cap-muted); }
 .lb-cap-kv { display: grid; gap: 8px; min-width: 0; }
 .lb-cap-kv-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 8px; align-items: center; min-width: 0; }
 .lb-cap-kv-row > * { min-width: 0; }

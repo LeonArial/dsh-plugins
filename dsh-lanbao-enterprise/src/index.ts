@@ -50,6 +50,7 @@ const PREFIX = '/lanbao-enterprise'
 const TOKEN_REF = 'LANBAO_ACCESS_TOKEN'
 const DEFAULT_SERVER = 'https://agent-test.cscec8b.com.cn/lanbao-harness'
 const MAX_BODY_BYTES = 16 * 1024
+const MAX_CAP_BODY_BYTES = 30 * 1024 * 1024
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024
 /** 登录完成后由 /sso 页面拉起或聚焦桌面客户端的地址。 */
 const APP_RETURN_URL = 'dsh://open'
@@ -114,14 +115,21 @@ async function readRawBody(request: IncomingMessage, maxBytes: number): Promise<
   return Buffer.concat(chunks)
 }
 
-async function readJsonBody(request: IncomingMessage): Promise<Record<string, unknown>> {
-  const body = await readRawBody(request, MAX_BODY_BYTES)
+async function readJsonBodyWithLimit(
+  request: IncomingMessage,
+  maxBytes: number,
+): Promise<Record<string, unknown>> {
+  const body = await readRawBody(request, maxBytes)
   if (body.length === 0) return {}
   const parsed: unknown = JSON.parse(body.toString('utf8'))
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error('请求体必须是 JSON 对象')
   }
   return parsed as Record<string, unknown>
+}
+
+async function readJsonBody(request: IncomingMessage): Promise<Record<string, unknown>> {
+  return readJsonBodyWithLimit(request, MAX_BODY_BYTES)
 }
 
 function errorMessage(error: unknown): string {
@@ -675,23 +683,41 @@ export function apply(ctx: Context, config: Config = {}): void {
             return
           }
           if (request.method === 'POST' && sub === '/skills/install') {
-            sendJson(response, 200, { ok: true, skill: await capabilities.installSkill(await readJsonBody(request)) })
+            sendJson(response, 200, { ok: true, skill: await capabilities.installSkill(await readJsonBodyWithLimit(request, MAX_CAP_BODY_BYTES)) })
+            return
+          }
+          if (request.method === 'GET' && sub === '/skills/scan-agents') {
+            sendJson(response, 200, { ok: true, items: await capabilities.scanAgentSkills() })
+            return
+          }
+          if (request.method === 'POST' && sub === '/skills/import-scanned') {
+            sendJson(response, 200, {
+              ok: true,
+              skill: await capabilities.importScannedSkill(await readJsonBodyWithLimit(request, MAX_CAP_BODY_BYTES)),
+            })
+            return
+          }
+          if (request.method === 'POST' && sub === '/skills/import-zip') {
+            sendJson(response, 200, {
+              ok: true,
+              skill: await capabilities.importSkillZip(await readJsonBodyWithLimit(request, MAX_CAP_BODY_BYTES)),
+            })
             return
           }
           if (request.method === 'POST' && sub === '/skills/create') {
-            sendJson(response, 200, { ok: true, skill: await capabilities.createSkill(await readJsonBody(request)) })
+            sendJson(response, 200, { ok: true, skill: await capabilities.createSkill(await readJsonBodyWithLimit(request, MAX_CAP_BODY_BYTES)) })
             return
           }
           if (request.method === 'POST' && sub === '/skills/update') {
-            sendJson(response, 200, { ok: true, skill: await capabilities.updateSkill(await readJsonBody(request)) })
+            sendJson(response, 200, { ok: true, skill: await capabilities.updateSkill(await readJsonBodyWithLimit(request, MAX_CAP_BODY_BYTES)) })
             return
           }
           if (request.method === 'POST' && sub === '/skills/set-enabled') {
-            sendJson(response, 200, { ok: true, skill: await capabilities.setSkillEnabled(await readJsonBody(request)) })
+            sendJson(response, 200, { ok: true, skill: await capabilities.setSkillEnabled(await readJsonBodyWithLimit(request, MAX_CAP_BODY_BYTES)) })
             return
           }
           if (request.method === 'POST' && sub === '/skills/delete') {
-            sendJson(response, 200, { ok: true, ...(await capabilities.deleteSkill(await readJsonBody(request))) })
+            sendJson(response, 200, { ok: true, ...(await capabilities.deleteSkill(await readJsonBodyWithLimit(request, MAX_CAP_BODY_BYTES))) })
             return
           }
           if (request.method === 'GET' && sub === '/mcps') {
@@ -702,28 +728,39 @@ export function apply(ctx: Context, config: Config = {}): void {
             sendJson(response, 200, { ok: true, items: await capabilities.mcpCatalog() })
             return
           }
+          if (request.method === 'GET' && sub === '/mcps/scan') {
+            sendJson(response, 200, { ok: true, items: await capabilities.scanLocalMcps() })
+            return
+          }
+          if (request.method === 'POST' && sub === '/mcps/import-scanned') {
+            sendJson(response, 200, {
+              ok: true,
+              mcp: await capabilities.importScannedMcp(await readJsonBodyWithLimit(request, MAX_CAP_BODY_BYTES)),
+            })
+            return
+          }
           if (request.method === 'POST' && sub === '/mcps/install') {
-            sendJson(response, 200, { ok: true, mcp: await capabilities.installGatewayMcp(await readJsonBody(request)) })
+            sendJson(response, 200, { ok: true, mcp: await capabilities.installGatewayMcp(await readJsonBodyWithLimit(request, MAX_CAP_BODY_BYTES)) })
             return
           }
           if (request.method === 'POST' && sub === '/mcps/create') {
-            sendJson(response, 200, { ok: true, mcp: await capabilities.createMcp(await readJsonBody(request)) })
+            sendJson(response, 200, { ok: true, mcp: await capabilities.createMcp(await readJsonBodyWithLimit(request, MAX_CAP_BODY_BYTES)) })
             return
           }
           if (request.method === 'POST' && sub === '/mcps/update') {
-            sendJson(response, 200, { ok: true, mcp: await capabilities.updateMcp(await readJsonBody(request)) })
+            sendJson(response, 200, { ok: true, mcp: await capabilities.updateMcp(await readJsonBodyWithLimit(request, MAX_CAP_BODY_BYTES)) })
             return
           }
           if (request.method === 'POST' && sub === '/mcps/set-enabled') {
-            sendJson(response, 200, { ok: true, mcp: await capabilities.setMcpEnabled(await readJsonBody(request)) })
+            sendJson(response, 200, { ok: true, mcp: await capabilities.setMcpEnabled(await readJsonBodyWithLimit(request, MAX_CAP_BODY_BYTES)) })
             return
           }
           if (request.method === 'POST' && sub === '/mcps/delete') {
-            sendJson(response, 200, { ok: true, ...(await capabilities.deleteMcp(await readJsonBody(request))) })
+            sendJson(response, 200, { ok: true, ...(await capabilities.deleteMcp(await readJsonBodyWithLimit(request, MAX_CAP_BODY_BYTES))) })
             return
           }
           if (request.method === 'POST' && sub === '/mcps/test') {
-            sendJson(response, 200, { ok: true, result: await capabilities.testMcp(await readJsonBody(request)) })
+            sendJson(response, 200, { ok: true, result: await capabilities.testMcp(await readJsonBodyWithLimit(request, MAX_CAP_BODY_BYTES)) })
             return
           }
           sendJson(response, 404, { ok: false, error: '未知路径' })

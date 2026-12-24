@@ -15,11 +15,43 @@ export interface SkillFileMeta {
   path: string
   size: number
   contentType?: string
+  text?: boolean
 }
 
 export interface ExtraSkillFile {
   path: string
-  content: string
+  content?: string
+  base64?: string
+  keep?: boolean
+}
+
+export interface ScannedAgentSkill {
+  id: string
+  name: string
+  displayName: string
+  description: string
+  source: string
+  path: string
+  fileCount: number
+  size: number
+  imported: boolean
+}
+
+export interface ScannedMcpServer {
+  id: string
+  name: string
+  description: string
+  source: string
+  transport: 'streamable-http' | 'stdio'
+  url?: string
+  headers?: Record<string, string>
+  command?: string
+  args?: string[]
+  env?: Record<string, string>
+  cwd?: string
+  supported: boolean
+  reason?: string
+  imported?: boolean
 }
 
 export interface HubSkillDetail {
@@ -208,6 +240,18 @@ export async function updateSkill(input: SkillInput): Promise<StoredSkill> {
   return (await post<{ skill: StoredSkill }>('/skills/update', input)).skill
 }
 
+export async function importSkillZip(base64: string): Promise<StoredSkill> {
+  return (await post<{ skill: StoredSkill }>('/skills/import-zip', { base64 })).skill
+}
+
+export async function scanAgentSkills(): Promise<ScannedAgentSkill[]> {
+  return (await request<{ items: ScannedAgentSkill[] }>('/skills/scan-agents')).items
+}
+
+export async function importScannedSkill(id: string): Promise<StoredSkill> {
+  return (await post<{ skill: StoredSkill }>('/skills/import-scanned', { id })).skill
+}
+
 export async function setSkillEnabled(name: string, enabled: boolean): Promise<StoredSkill> {
   return (await post<{ skill: StoredSkill }>('/skills/set-enabled', { name, enabled })).skill
 }
@@ -264,4 +308,12 @@ export async function deleteMcp(serverName: string): Promise<void> {
 
 export async function testMcp(serverName: string): Promise<McpTestResult> {
   return (await post<{ result: McpTestResult }>('/mcps/test', { serverName })).result
+}
+
+export async function scanLocalMcps(): Promise<ScannedMcpServer[]> {
+  return (await request<{ items: ScannedMcpServer[] }>('/mcps/scan')).items
+}
+
+export async function importScannedMcp(id: string): Promise<StoredMcp> {
+  return (await post<{ mcp: StoredMcp }>('/mcps/import-scanned', { id })).mcp
 }

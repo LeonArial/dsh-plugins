@@ -3,16 +3,19 @@
  * 技能支持 SkillHub 风格详情、文件预览与结构化新建/编辑；连接器支持本地新建与状态管理。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { ChangeEvent } from 'react'
 import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import {
   Button,
   Checkbox,
+  IconDownloadOutlineRegular,
   IconEditOutlineRegular,
   IconPlusOutlineRegular,
   IconRefreshOutlineRegular,
   IconSearchOutlineRegular,
   IconSparkleRegular,
   IconTrashOutlineRegular,
+  IconUploadOutlineRegular,
   Input,
   Modal,
   SegmentedControl,
@@ -30,8 +33,13 @@ import {
   fetchSkillCatalog,
   fetchSkillDetail,
   fetchSkills,
+  importScannedMcp,
+  importScannedSkill,
+  importSkillZip,
   installMcp,
   installSkill,
+  scanAgentSkills,
+  scanLocalMcps,
   setMcpEnabled,
   setSkillEnabled,
   testMcp,
@@ -42,6 +50,8 @@ import {
   type ExtraSkillFile,
   type McpInput,
   type McpStatus,
+  type ScannedAgentSkill,
+  type ScannedMcpServer,
   type StoredMcp,
   type StoredSkill,
 } from './api.ts'
@@ -68,6 +78,11 @@ const SKILL_TEMPLATE = `## 适用场景
 -
 `
 
+interface SkillEditorFile extends ExtraSkillFile {
+  binary?: boolean
+  size?: number
+}
+
 interface SkillFormState {
   mode: 'create' | 'edit'
   source?: 'hub' | 'local'
@@ -77,7 +92,7 @@ interface SkillFormState {
   instructions: string
   modelInvocable: boolean
   userInvocable: boolean
-  files: ExtraSkillFile[]
+  files: SkillEditorFile[]
   tab: 'edit' | 'preview'
   busy: boolean
   error: string | null
@@ -106,8 +121,40 @@ function firstChar(value: string): string {
   return trimmed.length > 0 ? Array.from(trimmed)[0] ?? '·' : '·'
 }
 
+const TEXT_FILE_EXTENSIONS = new Set([
+  '.md', '.mdx', '.txt', '.py', '.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx', '.json',
+  '.yaml', '.yml', '.toml', '.ini', '.cfg', '.conf', '.sh', '.bash', '.zsh', '.html',
+  '.htm', '.css', '.scss', '.xml', '.csv', '.sql', '.env', '.svg',
+])
+
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
+}
+
+function formatBytes(size: number): string {
+  if (size >= 1024 * 1024) return `${(size / 1024 / 1024).toFixed(1)} MB`
+  if (size >= 1024) return `${(size / 1024).toFixed(1)} KB`
+  return `${size} B`
+}
+
+function arrayBufferToBase64(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer)
+  let binary = ''
+  const chunk = 0x8000
+  for (let index = 0; index < bytes.length; index += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(index, index + chunk))
+  }
+  return btoa(binary)
+}
+
+function isTextFile(file: File): boolean {
+  if (file.type.startsWith('text/')) return true
+  if (['application/json', 'application/xml', 'application/javascript', 'application/x-yaml', 'application/yaml'].includes(file.type)) {
+    return true
+  }
+  const lowered = file.name.toLowerCase()
+  const dot = lowered.lastIndexOf('.')
+  return dot >= 0 && TEXT_FILE_EXTENSIONS.has(lowered.slice(dot))
 }
 
 function recordToRows(map?: Record<string, string>): KeyValueRow[] {
@@ -173,8 +220,19 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
   const [detailTarget, setDetailTarget] = useState<SkillDetailTarget | null>(null)
   const [skillForm, setSkillForm] = useState<SkillFormState | null>(null)
   const [mcpForm, setMcpForm] = useState<McpFormState | null>(null)
+  const [skillImportOpen, setSkillImportOpen] = useState(false)
+  const [zipFile, setZipFile] = useState<File | null>(null)
+  const [agentScanItems, setAgentScanItems] = useState<ScannedAgentSkill[]>([])
+  const [agentScanLoading, setAgentScanLoading] = useState(false)
+  const [agentScanError, setAgentScanError] = useState<string | null>(null)
+  const [mcpImportOpen, setMcpImportOpen] = useState(false)
+  const [mcpScanItems, setMcpScanItems] = useState<ScannedMcpServer[]>([])
+  const [mcpScanLoading, setMcpScanLoading] = useState(false)
+  const [mcpScanError, setMcpScanError] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const toastTimer = useRef<number | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const zipInputRef = useRef<HTMLInputElement>(null)
   const alive = useRef(true)
 
   useEffect(() => {
@@ -373,6 +431,14 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
   async function openEditSkill(name: string): Promise<void> {
     try {
       const detail = await fetchSkillDetail(name)
+      const contentMap = new Map((detail.extraFiles ?? []).map((file) => [file.path, file.content ?? '']))
+      const files: SkillEditorFile[] = (detail.files ?? [])
+        .filter((file) => file.path.toLowerCase() !== 'skill.md')
+        .map((file) => {
+          const content = contentMap.get(file.path)
+          if (content !== undefined) return { path: file.path, content }
+          return { path: file.path, keep: true, binary: true, size: file.size }
+        })
       setSkillForm({
         mode: 'edit',
         source: detail.source,
@@ -382,7 +448,7 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
         instructions: detail.instructions,
         modelInvocable: detail.modelInvocable !== false,
         userInvocable: detail.userInvocable !== false,
-        files: detail.extraFiles ?? [],
+        files,
         tab: 'edit',
         busy: false,
         error: null,
@@ -448,6 +514,117 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
     })
   }
 
+  async function handlePickSkillFiles(event: ChangeEvent<HTMLInputElement>): Promise<void> {
+    const files = Array.from(event.target.files ?? [])
+    event.target.value = ''
+    if (files.length === 0) return
+    const picked: SkillEditorFile[] = []
+    let validationError: string | null = null
+    for (const file of files) {
+      const path = file.name
+      if (!path || path.startsWith('.')) {
+        validationError = `不支持的文件名：${path || '空文件名'}`
+        break
+      }
+      if (isTextFile(file)) {
+        if (file.size > 512 * 1024) {
+          validationError = `文件内容超过 512KB：${path}`
+          break
+        }
+        picked.push({ path, content: await file.text() })
+      } else {
+        if (file.size > 10 * 1024 * 1024) {
+          validationError = `文件超过 10MB 上限：${path}`
+          break
+        }
+        picked.push({
+          path,
+          base64: arrayBufferToBase64(await file.arrayBuffer()),
+          binary: true,
+          size: file.size,
+        })
+      }
+    }
+    setSkillForm((current) => {
+      if (current === null) return null
+      if (validationError) return { ...current, error: validationError }
+      const map = new Map(current.files.map((file) => [file.path, file]))
+      for (const file of picked) map.set(file.path, file)
+      return { ...current, files: [...map.values()], error: null }
+    })
+  }
+
+  async function handleImportZip(): Promise<void> {
+    if (!zipFile) return
+    setBusyKey('skill-import-zip')
+    try {
+      const base64 = arrayBufferToBase64(await zipFile.arrayBuffer())
+      await importSkillZip(base64)
+      showToast(`已导入「${zipFile.name}」`)
+      setZipFile(null)
+      setSkillImportOpen(false)
+      await Promise.all([loadInstalled(), loadCatalog()])
+    } catch (error) {
+      showToast(errorText(error))
+    } finally {
+      if (alive.current) setBusyKey(null)
+    }
+  }
+
+  async function loadAgentScan(): Promise<void> {
+    setAgentScanLoading(true)
+    setAgentScanError(null)
+    try {
+      const items = await scanAgentSkills()
+      if (alive.current) setAgentScanItems(items)
+    } catch (error) {
+      if (alive.current) setAgentScanError(errorText(error))
+    } finally {
+      if (alive.current) setAgentScanLoading(false)
+    }
+  }
+
+  async function handleImportScannedSkill(item: ScannedAgentSkill): Promise<void> {
+    setBusyKey(`skill-scan:${item.id}`)
+    try {
+      await importScannedSkill(item.id)
+      showToast(`已导入「${item.displayName || item.name}」`)
+      await Promise.all([loadInstalled(), loadCatalog()])
+      await loadAgentScan()
+    } catch (error) {
+      showToast(errorText(error))
+    } finally {
+      if (alive.current) setBusyKey(null)
+    }
+  }
+
+  async function loadMcpScan(): Promise<void> {
+    setMcpScanLoading(true)
+    setMcpScanError(null)
+    try {
+      const items = await scanLocalMcps()
+      if (alive.current) setMcpScanItems(items)
+    } catch (error) {
+      if (alive.current) setMcpScanError(errorText(error))
+    } finally {
+      if (alive.current) setMcpScanLoading(false)
+    }
+  }
+
+  async function handleImportScannedMcp(item: ScannedMcpServer): Promise<void> {
+    setBusyKey(`mcp-scan:${item.id}`)
+    try {
+      await importScannedMcp(item.id)
+      showToast(`已导入「${item.name}」`)
+      await Promise.all([loadInstalled(), loadCatalog()])
+      await loadMcpScan()
+    } catch (error) {
+      showToast(errorText(error))
+    } finally {
+      if (alive.current) setBusyKey(null)
+    }
+  }
+
   async function submitSkillForm(): Promise<void> {
     if (!skillForm || skillForm.busy) return
     const name = skillForm.name.trim()
@@ -482,9 +659,11 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
         whenToUse: skillForm.whenToUse.trim() || undefined,
         modelInvocable: skillForm.modelInvocable,
         userInvocable: skillForm.userInvocable,
-        files: skillForm.source === 'local'
-          ? skillForm.files.map((file) => ({ path: file.path.trim(), content: file.content }))
-          : undefined,
+        files: skillForm.files.map((file) => {
+          if (file.keep) return { path: file.path.trim(), keep: true }
+          if (typeof file.base64 === 'string') return { path: file.path.trim(), base64: file.base64 }
+          return { path: file.path.trim(), content: file.content ?? '' }
+        }),
       }
       if (skillForm.mode === 'create') {
         await createSkill(payload)
@@ -987,63 +1166,69 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
               />
             </section>
 
-            {(skillForm.mode === 'create' || skillForm.source === 'local') && (
-              <section className="lb-cap-section">
-                <h3 className="lb-cap-section-title">
-                  <span>附加文件</span>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    icon={<IconPlusOutlineRegular size={14} />}
-                    disabled={skillForm.busy}
-                    onClick={() => {
-                      setSkillForm({
-                        ...skillForm,
-                        files: [...skillForm.files, { path: '', content: '' }],
-                      })
-                    }}
-                  >
-                    添加文件
-                  </Button>
-                </h3>
-                {skillForm.files.length === 0 ? (
-                  <div className="lb-cap-row-meta">可添加 references、scripts 等文本资源（单个文件不超过 512KB）</div>
-                ) : (
-                  <div className="lb-cap-file-editor">
-                    {skillForm.files.map((file, index) => (
-                      <div className="lb-cap-file-card" key={index}>
-                        <div className="lb-cap-file-card-head">
-                          <Input
-                            className="lb-cap-input"
-                            value={file.path}
-                            disabled={skillForm.busy}
-                            placeholder="文件路径，例如 references/guide.md"
-                            aria-label={`附加文件路径 ${index + 1}`}
-                            onChange={(event) => {
-                              const files = skillForm.files.map((item, itemIndex) =>
-                                itemIndex === index ? { ...item, path: event.target.value } : item)
-                              setSkillForm({ ...skillForm, files })
-                            }}
-                          />
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="lb-cap-icon-btn lb-cap-danger"
-                            icon={<IconTrashOutlineRegular size={14} />}
-                            aria-label={`删除附加文件 ${index + 1}`}
-                            disabled={skillForm.busy}
-                            onClick={() => {
-                              setSkillForm({
-                                ...skillForm,
-                                files: skillForm.files.filter((_, itemIndex) => itemIndex !== index),
-                              })
-                            }}
-                          />
+            <section className="lb-cap-section">
+              <h3 className="lb-cap-section-title">
+                <span>附加文件</span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  icon={<IconUploadOutlineRegular size={14} />}
+                  disabled={skillForm.busy}
+                  onClick={() => { fileInputRef.current?.click() }}
+                >
+                  选择文件
+                </Button>
+              </h3>
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                hidden
+                onChange={(event) => { void handlePickSkillFiles(event) }}
+              />
+              {skillForm.files.length === 0 ? (
+                <div className="lb-cap-row-meta">选择 references、scripts、图片等资源文件加入技能</div>
+              ) : (
+                <div className="lb-cap-file-editor">
+                  {skillForm.files.map((file, index) => (
+                    <div className="lb-cap-file-card" key={index}>
+                      <div className="lb-cap-file-card-head">
+                        <Input
+                          className="lb-cap-input"
+                          value={file.path}
+                          disabled={skillForm.busy || (file.binary === true && file.keep === true)}
+                          placeholder="文件路径，例如 references/guide.md"
+                          aria-label={`附加文件路径 ${index + 1}`}
+                          onChange={(event) => {
+                            const files = skillForm.files.map((item, itemIndex) =>
+                              itemIndex === index ? { ...item, path: event.target.value } : item)
+                            setSkillForm({ ...skillForm, files })
+                          }}
+                        />
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="lb-cap-icon-btn lb-cap-danger"
+                          icon={<IconTrashOutlineRegular size={14} />}
+                          aria-label={`删除附加文件 ${index + 1}`}
+                          disabled={skillForm.busy}
+                          onClick={() => {
+                            setSkillForm({
+                              ...skillForm,
+                              files: skillForm.files.filter((_, itemIndex) => itemIndex !== index),
+                            })
+                          }}
+                        />
+                      </div>
+                      {file.binary ? (
+                        <div className="lb-cap-file-binary">
+                          二进制文件{typeof file.size === 'number' ? ` · ${formatBytes(file.size)}` : ''}
                         </div>
+                      ) : (
                         <textarea
                           className="lb-cap-textarea is-code"
-                          rows={4}
-                          value={file.content}
+                          rows={5}
+                          value={file.content ?? ''}
                           disabled={skillForm.busy}
                           placeholder="文件内容"
                           aria-label={`附加文件内容 ${index + 1}`}
@@ -1053,12 +1238,12 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
                             setSkillForm({ ...skillForm, files })
                           }}
                         />
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </section>
-            )}
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
           </>
         )}
       </div>
@@ -1230,6 +1415,206 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
     </Modal>
   )
 
+  const skillImportModal = !skillImportOpen ? null : (
+    <Modal
+      open
+      onClose={() => { if (busyKey === null) { setSkillImportOpen(false); setZipFile(null) } }}
+      title="导入技能"
+      closeLabel="关闭"
+      className="lb-cap-modal"
+      footer={(
+        <div className="lb-cap-modal-footer">
+          <Button
+            variant="ghost"
+            size="md"
+            disabled={busyKey !== null}
+            onClick={() => { setSkillImportOpen(false); setZipFile(null) }}
+          >
+            关闭
+          </Button>
+        </div>
+      )}
+    >
+      <div className="lb-cap-form">
+        <section className="lb-cap-section">
+          <h3 className="lb-cap-section-title">从 ZIP 导入</h3>
+          <div className="lb-cap-import-row">
+            <input
+              ref={zipInputRef}
+              type="file"
+              accept=".zip,application/zip"
+              hidden
+              onChange={(event) => {
+                const file = event.target.files?.[0] ?? null
+                event.target.value = ''
+                setZipFile(file)
+              }}
+            />
+            <Button
+              variant="outline"
+              size="md"
+              icon={<IconUploadOutlineRegular size={15} />}
+              disabled={busyKey !== null}
+              onClick={() => { zipInputRef.current?.click() }}
+            >
+              选择 ZIP 文件
+            </Button>
+            <span className="lb-cap-import-file" title={zipFile?.name ?? undefined}>{zipFile?.name ?? '未选择文件'}</span>
+            <Button
+              variant="primary"
+              size="md"
+              disabled={!zipFile || busyKey !== null}
+              onClick={() => { void handleImportZip() }}
+            >
+              {busyKey === 'skill-import-zip' ? '导入中…' : '导入'}
+            </Button>
+          </div>
+        </section>
+
+        <section className="lb-cap-section">
+          <h3 className="lb-cap-section-title">
+            <span>扫描其他智能体技能目录</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<IconRefreshOutlineRegular size={14} />}
+              disabled={agentScanLoading || busyKey !== null}
+              onClick={() => { void loadAgentScan() }}
+            >
+              重新扫描
+            </Button>
+          </h3>
+          {agentScanLoading ? (
+            <div className="lb-cap-empty lb-cap-empty-compact">正在扫描…</div>
+          ) : agentScanError ? (
+            <div className="lb-cap-error" role="alert">
+              <span>{agentScanError}</span>
+              <Button variant="outline" size="sm" onClick={() => { void loadAgentScan() }}>重试</Button>
+            </div>
+          ) : agentScanItems.length === 0 ? (
+            <div className="lb-cap-row-meta">未在本机发现其他智能体的技能目录</div>
+          ) : (
+            <div className="lb-cap-import-list">
+              {agentScanItems.map((item) => {
+                const busy = busyKey === `skill-scan:${item.id}`
+                return (
+                  <div className="lb-cap-import-row" key={item.id}>
+                    <div className="lb-cap-import-text">
+                      <div className="lb-cap-row-title">
+                        <span title={item.displayName || item.name}>{item.displayName || item.name}</span>
+                        <Tag tone="outline">{item.source}</Tag>
+                      </div>
+                      <p className="lb-cap-row-desc" title={item.description}>{item.description}</p>
+                      <div className="lb-cap-row-meta">
+                        <span>{item.name}</span>
+                        <span>{item.fileCount} 个文件</span>
+                        <span>{formatBytes(item.size)}</span>
+                      </div>
+                    </div>
+                    {item.imported
+                      ? <Tag tone="success">已导入</Tag>
+                      : (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={busyKey !== null}
+                          onClick={() => { void handleImportScannedSkill(item) }}
+                        >
+                          {busy ? '导入中…' : '导入'}
+                        </Button>
+                      )}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </section>
+      </div>
+    </Modal>
+  )
+
+  const mcpImportModal = !mcpImportOpen ? null : (
+    <Modal
+      open
+      onClose={() => { if (busyKey === null) setMcpImportOpen(false) }}
+      title="导入连接器"
+      closeLabel="关闭"
+      className="lb-cap-modal"
+      footer={(
+        <div className="lb-cap-modal-footer">
+          <Button variant="ghost" size="md" disabled={busyKey !== null} onClick={() => { setMcpImportOpen(false) }}>
+            关闭
+          </Button>
+        </div>
+      )}
+    >
+      <div className="lb-cap-form">
+        <div className="lb-cap-section-title">
+          <span>扫描本机配置</span>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<IconRefreshOutlineRegular size={14} />}
+            disabled={mcpScanLoading || busyKey !== null}
+            onClick={() => { void loadMcpScan() }}
+          >
+            重新扫描
+          </Button>
+        </div>
+        {mcpScanLoading ? (
+          <div className="lb-cap-empty lb-cap-empty-compact">正在扫描…</div>
+        ) : mcpScanError ? (
+          <div className="lb-cap-error" role="alert">
+            <span>{mcpScanError}</span>
+            <Button variant="outline" size="sm" onClick={() => { void loadMcpScan() }}>重试</Button>
+          </div>
+        ) : mcpScanItems.length === 0 ? (
+          <div className="lb-cap-row-meta">未在本机发现可导入的连接器配置</div>
+        ) : (
+          <div className="lb-cap-import-list">
+            {mcpScanItems.map((item) => {
+              const busy = busyKey === `mcp-scan:${item.id}`
+              const address = item.transport === 'stdio'
+                ? [item.command, ...(item.args ?? [])].filter(Boolean).join(' ')
+                : item.url ?? ''
+              return (
+                <div className="lb-cap-import-row" key={item.id}>
+                  <div className="lb-cap-import-text">
+                    <div className="lb-cap-row-title">
+                      <span title={item.name}>{item.name}</span>
+                      <Tag tone="outline">{item.source}</Tag>
+                    </div>
+                    {item.description ? <p className="lb-cap-row-desc" title={item.description}>{item.description}</p> : null}
+                    <div className="lb-cap-row-meta">
+                      <span>{item.transport === 'stdio' ? 'stdio' : 'streamable-http'}</span>
+                      {address ? <span title={address}>{address.length > 64 ? `${address.slice(0, 64)}…` : address}</span> : null}
+                    </div>
+                    {!item.supported && item.reason ? (
+                      <div className="lb-cap-row-meta lb-cap-row-error">{item.reason}</div>
+                    ) : null}
+                  </div>
+                  {item.imported
+                    ? <Tag tone="success">已导入</Tag>
+                    : (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={!item.supported || busyKey !== null}
+                        title={item.supported ? undefined : item.reason}
+                        onClick={() => { void handleImportScannedMcp(item) }}
+                      >
+                        {busy ? '导入中…' : '导入'}
+                      </Button>
+                    )}
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </Modal>
+  )
+
   return (
     <div className="lb-cap-root">
       <div className="lb-cap-inner">
@@ -1293,18 +1678,38 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
                 />
               </div>
               {sub === 'installed' && (
-                <Button
-                  variant="primary"
-                  size="md"
-                  icon={<IconPlusOutlineRegular size={16} />}
-                  disabled={busyKey !== null}
-                  onClick={() => {
-                    if (tab === 'skills') openCreateSkill()
-                    else openCreateMcp()
-                  }}
-                >
-                  {tab === 'skills' ? '新建技能' : '新建连接器'}
-                </Button>
+                <>
+                  <Button
+                    variant="outline"
+                    size="md"
+                    icon={<IconDownloadOutlineRegular size={16} />}
+                    disabled={busyKey !== null}
+                    onClick={() => {
+                      if (tab === 'skills') {
+                        setZipFile(null)
+                        setSkillImportOpen(true)
+                        void loadAgentScan()
+                      } else {
+                        setMcpImportOpen(true)
+                        void loadMcpScan()
+                      }
+                    }}
+                  >
+                    导入
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="md"
+                    icon={<IconPlusOutlineRegular size={16} />}
+                    disabled={busyKey !== null}
+                    onClick={() => {
+                      if (tab === 'skills') openCreateSkill()
+                      else openCreateMcp()
+                    }}
+                  >
+                    {tab === 'skills' ? '新建技能' : '新建连接器'}
+                  </Button>
+                </>
               )}
             </div>
 
@@ -1336,6 +1741,8 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
 
       {skillModal}
       {mcpModal}
+      {skillImportModal}
+      {mcpImportModal}
 
       {toast !== null && <div className="lb-cap-toast" role="status">{toast}</div>}
     </div>
