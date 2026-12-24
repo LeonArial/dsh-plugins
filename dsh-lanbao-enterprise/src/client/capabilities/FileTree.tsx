@@ -1,6 +1,10 @@
-/** 只读技能文件树预览。 */
+/** 技能文件树预览（可选删除文件）。 */
 import type { ReactNode } from 'react'
-import { IconFolderOpenOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
+import {
+  Button,
+  IconFolderOpenOutlineRegular,
+  IconTrashOutlineRegular,
+} from '@deepseek-ai/dsh-client-ui-primitives'
 
 export interface TreeFileEntry {
   path: string
@@ -54,7 +58,11 @@ function FileGlyph() {
   )
 }
 
-function renderNode(node: DirNode, depth: number): ReactNode {
+function renderNode(
+  node: DirNode,
+  depth: number,
+  onRemove?: (path: string) => void,
+): ReactNode {
   const dirs = [...node.dirs.values()].sort((left, right) => left.name.localeCompare(right.name))
   const files = [...node.files].sort((left, right) => left.name.localeCompare(right.name))
   return (
@@ -65,7 +73,7 @@ function renderNode(node: DirNode, depth: number): ReactNode {
             <span className="lb-cap-tree-dir-icon"><IconFolderOpenOutlineRegular size={14} /></span>
             <span className="lb-cap-tree-name" title={dir.path}>{dir.name}</span>
           </div>
-          {renderNode(dir, depth + 1)}
+          {renderNode(dir, depth + 1, onRemove)}
         </li>
       ))}
       {files.map((file) => (
@@ -76,6 +84,17 @@ function renderNode(node: DirNode, depth: number): ReactNode {
             {typeof file.size === 'number' && file.size > 0 ? (
               <span className="lb-cap-tree-size">{formatBytes(file.size)}</span>
             ) : null}
+            {onRemove !== undefined && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="lb-cap-icon-btn lb-cap-tree-remove lb-cap-danger"
+                icon={<IconTrashOutlineRegular size={13} />}
+                aria-label={`删除 ${file.path}`}
+                title="删除文件"
+                onClick={() => { onRemove(file.path) }}
+              />
+            )}
           </div>
         </li>
       ))}
@@ -83,7 +102,13 @@ function renderNode(node: DirNode, depth: number): ReactNode {
   )
 }
 
-export function SkillFileTree({ files }: { files: TreeFileEntry[] }) {
+export function SkillFileTree({
+  files,
+  onRemove,
+}: {
+  files: TreeFileEntry[]
+  onRemove?: (path: string) => void
+}) {
   const root = buildTree(files)
-  return <div className="lb-cap-tree">{renderNode(root, 0)}</div>
+  return <div className="lb-cap-tree">{renderNode(root, 0, onRemove)}</div>
 }

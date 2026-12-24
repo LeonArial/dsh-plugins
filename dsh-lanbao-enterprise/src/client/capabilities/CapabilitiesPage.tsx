@@ -1216,7 +1216,14 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
                 <div className="lb-cap-row-meta">选择 references、scripts、图片等资源文件加入技能</div>
               ) : (
                 <div className="lb-cap-tree-card">
-                  <SkillFileTree files={skillForm.files} />
+                  <SkillFileTree
+                    files={skillForm.files}
+                    onRemove={(path) => {
+                      setSkillForm((current) => current === null
+                        ? null
+                        : { ...current, files: current.files.filter((file) => file.path !== path) })
+                    }}
+                  />
                 </div>
               )}
             </section>

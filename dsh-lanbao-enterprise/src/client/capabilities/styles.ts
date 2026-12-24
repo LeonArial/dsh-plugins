@@ -191,6 +191,8 @@ const CSS = `
 .lb-cap-tree-file-icon { flex: none; color: var(--lb-cap-muted); }
 .lb-cap-tree-name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-cap-tree-size { flex: none; color: var(--lb-cap-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.lb-cap-tree-row .lb-cap-tree-remove { width: 22px; min-width: 22px; height: 22px; padding: 0 !important; color: var(--lb-cap-muted); opacity: .75; }
+.lb-cap-tree-row .lb-cap-tree-remove:hover { color: #b03a2e; background: color-mix(in srgb, #c0392b 10%, transparent); opacity: 1; }
 .lb-cap-import-section { display: grid; gap: 10px; min-width: 0; }
 .lb-cap-import-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 600; color: var(--lb-cap-muted); }
 .lb-cap-dropzone { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 18px 16px; border: 1px dashed var(--lb-cap-border-strong);
