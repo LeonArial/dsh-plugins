@@ -784,7 +784,7 @@ export function createCapabilities(options: CapabilitiesOptions) {
         throw new CapabilityError(`保留的文件不存在：${file.path}`)
       }
       if (!info.isFile()) throw new CapabilityError(`保留的文件不存在：${file.path}`)
-      if (info.size > MAX_SKILL_BINARY_BYTES) throw new CapabilityError(`文件超过 10MB 上限：${file.path}`)
+      if (info.size > MAX_SKILL_TOTAL_BYTES) throw new CapabilityError(`文件超过 20MB 上限：${file.path}`)
       result.set(file.path, await readFile(target))
     }
     return result

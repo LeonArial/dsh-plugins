@@ -449,7 +449,7 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
       const detail = await fetchSkillDetail(name)
       const files: SkillEditorFile[] = (detail.files ?? [])
         .filter((file) => file.path.toLowerCase() !== 'skill.md')
-        .map((file) => ({ path: file.path, size: file.size, binary: file.text === false }))
+        .map((file) => ({ path: file.path, size: file.size, binary: file.text === false, keep: true }))
       setSkillForm({
         mode: 'edit',
         source: detail.source,
@@ -674,14 +674,11 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
         whenToUse: skillForm.whenToUse.trim() || undefined,
         modelInvocable: skillForm.modelInvocable,
         userInvocable: skillForm.userInvocable,
-        ...(skillForm.mode === 'create'
-          ? {
-            files: skillForm.files.map((file) => {
-              if (typeof file.base64 === 'string') return { path: file.path.trim(), base64: file.base64 }
-              return { path: file.path.trim(), content: file.content ?? '' }
-            }),
-          }
-          : {}),
+        files: skillForm.files.map((file) => {
+          if (file.keep) return { path: file.path.trim(), keep: true }
+          if (typeof file.base64 === 'string') return { path: file.path.trim(), base64: file.base64 }
+          return { path: file.path.trim(), content: file.content ?? '' }
+        }),
       }
       if (skillForm.mode === 'create') {
         await createSkill(payload)
@@ -888,12 +885,6 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
               </div>
             </div>
             <div className="lb-cap-row-actions">
-              <Switch
-                checked={skill.enabled}
-                onChange={(next) => { void handleToggleSkill(skill, next) }}
-                label={`${skill.enabled ? '停用' : '启用'} ${skill.displayName || skill.name}`}
-                disabled={busyKey !== null}
-              />
               <Button
                 variant="ghost"
                 size="sm"
@@ -912,6 +903,13 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
               >
                 打开目录
               </Button>
+
+              <Switch
+                checked={skill.enabled}
+                onChange={(next) => { void handleToggleSkill(skill, next) }}
+                label={`${skill.enabled ? '停用' : '启用'} ${skill.displayName || skill.name}`}
+                disabled={busyKey !== null}
+              />
               <Button
                 variant="ghost"
                 size="sm"
@@ -1025,6 +1023,7 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
                 <Button
                   variant="ghost"
                   size="sm"
+                  icon={<IconSparkleRegular size={14} />}
                   disabled={!entry.enabled || busyKey !== null}
                   onClick={() => { void handleTestMcp(entry) }}
                 >
@@ -1196,31 +1195,25 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
             <section className="lb-cap-section">
               <h3 className="lb-cap-section-title">
                 <span>附加文件</span>
-                {skillForm.mode === 'create' && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    icon={<IconUploadOutlineRegular size={14} />}
-                    disabled={skillForm.busy}
-                    onClick={() => { fileInputRef.current?.click() }}
-                  >
-                    选择文件
-                  </Button>
-                )}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  icon={<IconUploadOutlineRegular size={14} />}
+                  disabled={skillForm.busy}
+                  onClick={() => { fileInputRef.current?.click() }}
+                >
+                  选择文件
+                </Button>
               </h3>
-              {skillForm.mode === 'create' && (
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  multiple
-                  hidden
-                  onChange={(event) => { void handlePickSkillFiles(event) }}
-                />
-              )}
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                hidden
+                onChange={(event) => { void handlePickSkillFiles(event) }}
+              />
               {skillForm.files.length === 0 ? (
-                <div className="lb-cap-row-meta">
-                  {skillForm.mode === 'create' ? '选择 references、scripts、图片等资源文件加入技能' : '该技能没有附加文件'}
-                </div>
+                <div className="lb-cap-row-meta">选择 references、scripts、图片等资源文件加入技能</div>
               ) : (
                 <div className="lb-cap-tree-card">
                   <SkillFileTree files={skillForm.files} />
