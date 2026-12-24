@@ -206,7 +206,7 @@ function statusView(status: McpStatus): { label: string; className: string } {
 export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
   const session = useEnterpriseSession()
   const [tab, setTab] = useState<TopTab>('skills')
-  const [sub, setSub] = useState<SubTab>('plaza')
+  const [sub, setSub] = useState<SubTab>('installed')
   const [query, setQuery] = useState('')
   const [skills, setSkills] = useState<StoredSkill[]>([])
   const [mcps, setMcps] = useState<StoredMcp[]>([])
@@ -221,6 +221,8 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
   const [skillForm, setSkillForm] = useState<SkillFormState | null>(null)
   const [mcpForm, setMcpForm] = useState<McpFormState | null>(null)
   const [skillImportOpen, setSkillImportOpen] = useState(false)
+  const [skillImportMode, setSkillImportMode] = useState<'zip' | 'scan'>('zip')
+  const [zipDragOver, setZipDragOver] = useState(false)
   const [zipFile, setZipFile] = useState<File | null>(null)
   const [agentScanItems, setAgentScanItems] = useState<ScannedAgentSkill[]>([])
   const [agentScanLoading, setAgentScanLoading] = useState(false)
@@ -1422,17 +1424,17 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
   const skillImportModal = !skillImportOpen ? null : (
     <Modal
       open
-      onClose={() => { if (busyKey === null) { setSkillImportOpen(false); setZipFile(null) } }}
+      onClose={() => { if (busyKey === null) { setSkillImportOpen(false); setZipFile(null); setZipDragOver(false) } }}
       title="导入技能"
       closeLabel="关闭"
-      className="lb-cap-modal"
+      className="lb-cap-modal is-wide"
       footer={(
         <div className="lb-cap-modal-footer">
           <Button
             variant="ghost"
             size="md"
             disabled={busyKey !== null}
-            onClick={() => { setSkillImportOpen(false); setZipFile(null) }}
+            onClick={() => { setSkillImportOpen(false); setZipFile(null); setZipDragOver(false) }}
           >
             关闭
           </Button>
@@ -1440,99 +1442,141 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
       )}
     >
       <div className="lb-cap-form">
-        <section className="lb-cap-section">
-          <h3 className="lb-cap-section-title">从 ZIP 导入</h3>
-          <div className="lb-cap-import-row">
-            <input
-              ref={zipInputRef}
-              type="file"
-              accept=".zip,application/zip"
-              hidden
-              onChange={(event) => {
-                const file = event.target.files?.[0] ?? null
-                event.target.value = ''
-                setZipFile(file)
-              }}
-            />
-            <Button
-              variant="outline"
-              size="md"
-              icon={<IconUploadOutlineRegular size={15} />}
-              disabled={busyKey !== null}
-              onClick={() => { zipInputRef.current?.click() }}
-            >
-              选择 ZIP 文件
-            </Button>
-            <span className="lb-cap-import-file" title={zipFile?.name ?? undefined}>{zipFile?.name ?? '未选择文件'}</span>
-            <Button
-              variant="primary"
-              size="md"
-              disabled={!zipFile || busyKey !== null}
-              onClick={() => { void handleImportZip() }}
-            >
-              {busyKey === 'skill-import-zip' ? '导入中…' : '导入'}
-            </Button>
-          </div>
-        </section>
+        <SegmentedControl
+          id="lb-cap-skill-import-mode"
+          value={skillImportMode}
+          options={[
+            { value: 'zip', label: 'ZIP 文件' },
+            { value: 'scan', label: '扫描本机' },
+          ]}
+          onChange={(next) => { setSkillImportMode(next) }}
+          label="导入方式"
+          disabled={busyKey !== null}
+        />
 
-        <section className="lb-cap-section">
-          <h3 className="lb-cap-section-title">
-            <span>扫描其他智能体技能目录</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              icon={<IconRefreshOutlineRegular size={14} />}
-              disabled={agentScanLoading || busyKey !== null}
-              onClick={() => { void loadAgentScan() }}
+        {skillImportMode === 'zip' ? (
+          <section className="lb-cap-import-section">
+            <div
+              className={`lb-cap-dropzone ${zipDragOver ? 'is-over' : ''}`}
+              role="button"
+              tabIndex={0}
+              aria-label="选择或拖入技能 ZIP 文件"
+              onClick={() => { zipInputRef.current?.click() }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  zipInputRef.current?.click()
+                }
+              }}
+              onDragOver={(event) => { event.preventDefault(); setZipDragOver(true) }}
+              onDragLeave={() => { setZipDragOver(false) }}
+              onDrop={(event) => {
+                event.preventDefault()
+                setZipDragOver(false)
+                const file = event.dataTransfer.files?.[0]
+                if (file) setZipFile(file)
+              }}
             >
-              重新扫描
-            </Button>
-          </h3>
-          {agentScanLoading ? (
-            <div className="lb-cap-empty lb-cap-empty-compact">正在扫描…</div>
-          ) : agentScanError ? (
-            <div className="lb-cap-error" role="alert">
-              <span>{agentScanError}</span>
-              <Button variant="outline" size="sm" onClick={() => { void loadAgentScan() }}>重试</Button>
+              <input
+                ref={zipInputRef}
+                type="file"
+                accept=".zip,application/zip"
+                hidden
+                onChange={(event) => {
+                  const file = event.target.files?.[0] ?? null
+                  event.target.value = ''
+                  setZipFile(file)
+                }}
+              />
+              <span className="lb-cap-dropzone-icon" aria-hidden="true">
+                <IconUploadOutlineRegular size={22} />
+              </span>
+              <div className="lb-cap-dropzone-text">
+                <strong title={zipFile?.name ?? undefined}>{zipFile ? zipFile.name : '选择或拖入技能 ZIP 文件'}</strong>
+                {zipFile ? <span>{formatBytes(zipFile.size)}</span> : null}
+              </div>
             </div>
-          ) : agentScanItems.length === 0 ? (
-            <div className="lb-cap-row-meta">未在本机发现其他智能体的技能目录</div>
-          ) : (
-            <div className="lb-cap-import-list">
-              {agentScanItems.map((item) => {
-                const busy = busyKey === `skill-scan:${item.id}`
-                return (
-                  <div className="lb-cap-import-row" key={item.id}>
-                    <div className="lb-cap-import-text">
-                      <div className="lb-cap-row-title">
-                        <span title={item.displayName || item.name}>{item.displayName || item.name}</span>
-                        <Tag tone="outline">{item.source}</Tag>
+            <div className="lb-cap-import-actions">
+              <Button
+                variant="outline"
+                size="md"
+                disabled={busyKey !== null}
+                onClick={() => { zipInputRef.current?.click() }}
+              >
+                选择文件
+              </Button>
+              <Button
+                variant="primary"
+                size="md"
+                disabled={!zipFile || busyKey !== null}
+                onClick={() => { void handleImportZip() }}
+              >
+                {busyKey === 'skill-import-zip' ? '导入中…' : '导入'}
+              </Button>
+            </div>
+          </section>
+        ) : (
+          <section className="lb-cap-import-section">
+            <div className="lb-cap-import-head">
+              <span>其他智能体技能目录</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<IconRefreshOutlineRegular size={14} />}
+                disabled={agentScanLoading || busyKey !== null}
+                onClick={() => { void loadAgentScan() }}
+              >
+                重新扫描
+              </Button>
+            </div>
+            {agentScanLoading ? (
+              <div className="lb-cap-empty lb-cap-empty-compact">正在扫描…</div>
+            ) : agentScanError ? (
+              <div className="lb-cap-error" role="alert">
+                <span>{agentScanError}</span>
+                <Button variant="outline" size="sm" onClick={() => { void loadAgentScan() }}>重试</Button>
+              </div>
+            ) : agentScanItems.length === 0 ? (
+              <div className="lb-cap-empty lb-cap-empty-compact">未在本机发现其他智能体的技能目录</div>
+            ) : (
+              <div className="lb-cap-import-list">
+                {agentScanItems.map((item) => {
+                  const busy = busyKey === `skill-scan:${item.id}`
+                  return (
+                    <div className="lb-cap-import-row" key={item.id}>
+                      <div className="lb-cap-import-text">
+                        <div className="lb-cap-row-title">
+                          <span title={item.displayName || item.name}>{item.displayName || item.name}</span>
+                          <Tag tone="outline">{item.source}</Tag>
+                        </div>
+                        <p className="lb-cap-row-desc" title={item.description}>{item.description}</p>
+                        <div className="lb-cap-row-meta">
+                          <span>{item.name}</span>
+                          <span>{item.fileCount} 个文件</span>
+                          <span>{formatBytes(item.size)}</span>
+                        </div>
                       </div>
-                      <p className="lb-cap-row-desc" title={item.description}>{item.description}</p>
-                      <div className="lb-cap-row-meta">
-                        <span>{item.name}</span>
-                        <span>{item.fileCount} 个文件</span>
-                        <span>{formatBytes(item.size)}</span>
+                      <div className="lb-cap-import-action">
+                        {item.imported
+                          ? <Tag tone="success">已导入</Tag>
+                          : (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              disabled={busyKey !== null}
+                              onClick={() => { void handleImportScannedSkill(item) }}
+                            >
+                              {busy ? '导入中…' : '导入'}
+                            </Button>
+                          )}
                       </div>
                     </div>
-                    {item.imported
-                      ? <Tag tone="success">已导入</Tag>
-                      : (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={busyKey !== null}
-                          onClick={() => { void handleImportScannedSkill(item) }}
-                        >
-                          {busy ? '导入中…' : '导入'}
-                        </Button>
-                      )}
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </section>
+                  )
+                })}
+              </div>
+            )}
+          </section>
+        )}
       </div>
     </Modal>
   )
@@ -1553,68 +1597,72 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
       )}
     >
       <div className="lb-cap-form">
-        <div className="lb-cap-section-title">
-          <span>扫描本机配置</span>
-          <Button
-            variant="ghost"
-            size="sm"
-            icon={<IconRefreshOutlineRegular size={14} />}
-            disabled={mcpScanLoading || busyKey !== null}
-            onClick={() => { void loadMcpScan() }}
-          >
-            重新扫描
-          </Button>
-        </div>
-        {mcpScanLoading ? (
-          <div className="lb-cap-empty lb-cap-empty-compact">正在扫描…</div>
-        ) : mcpScanError ? (
-          <div className="lb-cap-error" role="alert">
-            <span>{mcpScanError}</span>
-            <Button variant="outline" size="sm" onClick={() => { void loadMcpScan() }}>重试</Button>
+        <section className="lb-cap-import-section">
+          <div className="lb-cap-import-head">
+            <span>本机已有连接器配置</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<IconRefreshOutlineRegular size={14} />}
+              disabled={mcpScanLoading || busyKey !== null}
+              onClick={() => { void loadMcpScan() }}
+            >
+              重新扫描
+            </Button>
           </div>
-        ) : mcpScanItems.length === 0 ? (
-          <div className="lb-cap-row-meta">未在本机发现可导入的连接器配置</div>
-        ) : (
-          <div className="lb-cap-import-list">
-            {mcpScanItems.map((item) => {
-              const busy = busyKey === `mcp-scan:${item.id}`
-              const address = item.transport === 'stdio'
-                ? [item.command, ...(item.args ?? [])].filter(Boolean).join(' ')
-                : item.url ?? ''
-              return (
-                <div className="lb-cap-import-row" key={item.id}>
-                  <div className="lb-cap-import-text">
-                    <div className="lb-cap-row-title">
-                      <span title={item.name}>{item.name}</span>
-                      <Tag tone="outline">{item.source}</Tag>
+          {mcpScanLoading ? (
+            <div className="lb-cap-empty lb-cap-empty-compact">正在扫描…</div>
+          ) : mcpScanError ? (
+            <div className="lb-cap-error" role="alert">
+              <span>{mcpScanError}</span>
+              <Button variant="outline" size="sm" onClick={() => { void loadMcpScan() }}>重试</Button>
+            </div>
+          ) : mcpScanItems.length === 0 ? (
+            <div className="lb-cap-empty lb-cap-empty-compact">未在本机发现可导入的连接器配置</div>
+          ) : (
+            <div className="lb-cap-import-list">
+              {mcpScanItems.map((item) => {
+                const busy = busyKey === `mcp-scan:${item.id}`
+                const address = item.transport === 'stdio'
+                  ? [item.command, ...(item.args ?? [])].filter(Boolean).join(' ')
+                  : item.url ?? ''
+                return (
+                  <div className="lb-cap-import-row" key={item.id}>
+                    <div className="lb-cap-import-text">
+                      <div className="lb-cap-row-title">
+                        <span title={item.name}>{item.name}</span>
+                        <Tag tone="outline">{item.source}</Tag>
+                      </div>
+                      {item.description ? <p className="lb-cap-row-desc" title={item.description}>{item.description}</p> : null}
+                      <div className="lb-cap-row-meta">
+                        <span>{item.transport === 'stdio' ? 'stdio' : 'streamable-http'}</span>
+                        {address ? <span title={address}>{address.length > 64 ? `${address.slice(0, 64)}…` : address}</span> : null}
+                      </div>
+                      {!item.supported && item.reason ? (
+                        <div className="lb-cap-row-meta lb-cap-row-error">{item.reason}</div>
+                      ) : null}
                     </div>
-                    {item.description ? <p className="lb-cap-row-desc" title={item.description}>{item.description}</p> : null}
-                    <div className="lb-cap-row-meta">
-                      <span>{item.transport === 'stdio' ? 'stdio' : 'streamable-http'}</span>
-                      {address ? <span title={address}>{address.length > 64 ? `${address.slice(0, 64)}…` : address}</span> : null}
+                    <div className="lb-cap-import-action">
+                      {item.imported
+                        ? <Tag tone="success">已导入</Tag>
+                        : (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={!item.supported || busyKey !== null}
+                            title={item.supported ? undefined : item.reason}
+                            onClick={() => { void handleImportScannedMcp(item) }}
+                          >
+                            {busy ? '导入中…' : '导入'}
+                          </Button>
+                        )}
                     </div>
-                    {!item.supported && item.reason ? (
-                      <div className="lb-cap-row-meta lb-cap-row-error">{item.reason}</div>
-                    ) : null}
                   </div>
-                  {item.imported
-                    ? <Tag tone="success">已导入</Tag>
-                    : (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={!item.supported || busyKey !== null}
-                        title={item.supported ? undefined : item.reason}
-                        onClick={() => { void handleImportScannedMcp(item) }}
-                      >
-                        {busy ? '导入中…' : '导入'}
-                      </Button>
-                    )}
-                </div>
-              )
-            })}
-          </div>
-        )}
+                )
+              })}
+            </div>
+          )}
+        </section>
       </div>
     </Modal>
   )
@@ -1665,8 +1713,8 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
                 id="lb-cap-view"
                 value={sub}
                 options={[
-                  { value: 'plaza', label: '广场' },
                   { value: 'installed', label: '已安装' },
+                  { value: 'plaza', label: '广场' },
                 ]}
                 onChange={(next) => { setSub(next); setQuery('') }}
                 label="视图"
@@ -1682,7 +1730,7 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
                 />
               </div>
               {sub === 'installed' && (
-                <>
+                <div className="lb-cap-sub-actions">
                   <Button
                     variant="outline"
                     size="md"
@@ -1691,6 +1739,8 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
                     onClick={() => {
                       if (tab === 'skills') {
                         setZipFile(null)
+                        setSkillImportMode('zip')
+                        setZipDragOver(false)
                         setSkillImportOpen(true)
                         void loadAgentScan()
                       } else {
@@ -1713,7 +1763,7 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
                   >
                     {tab === 'skills' ? '新建技能' : '新建连接器'}
                   </Button>
-                </>
+                </div>
               )}
             </div>
 

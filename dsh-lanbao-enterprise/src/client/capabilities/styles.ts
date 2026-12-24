@@ -29,6 +29,7 @@ const CSS = `
 .lb-cap-head h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 650; }
 .lb-cap-head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .lb-cap-sub { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.lb-cap-sub-actions { display: flex; align-items: center; gap: 8px; flex: none; flex-wrap: wrap; }
 .lb-cap-tools { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; }
 .lb-cap-search { flex: 1; max-width: 360px; }
 .lb-cap-error { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding: 10px 14px; border-radius: 10px;
@@ -181,10 +182,24 @@ const CSS = `
 .lb-cap-file-card-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .lb-cap-file-card-head .lb-cap-input { flex: 1; min-width: 0; }
 .lb-cap-file-binary { padding: 8px 10px; border: 1px dashed var(--lb-cap-border-strong); border-radius: 8px; color: var(--lb-cap-muted); font-size: 12px; }
+.lb-cap-import-section { display: grid; gap: 10px; min-width: 0; }
+.lb-cap-import-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; font-weight: 600; color: var(--lb-cap-muted); }
+.lb-cap-dropzone { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 18px 16px; border: 1px dashed var(--lb-cap-border-strong);
+  border-radius: 12px; background: var(--lb-cap-surface-soft); cursor: pointer; outline: none; transition: border-color .15s, background-color .15s; }
+.lb-cap-dropzone:hover, .lb-cap-dropzone.is-over { border-color: var(--lb-cap-brand); background: color-mix(in srgb, var(--lb-cap-brand) 7%, transparent); }
+.lb-cap-dropzone:focus-visible { outline: 2px solid var(--lb-cap-brand); outline-offset: 2px; }
+.lb-cap-dropzone-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px;
+  background: var(--lb-cap-surface); color: var(--lb-cap-brand); }
+.lb-cap-dropzone-text { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.lb-cap-dropzone-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 600; }
+.lb-cap-dropzone-text span { color: var(--lb-cap-muted); font-size: 12px; }
+.lb-cap-import-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .lb-cap-import-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px;
-  border: 1px solid var(--lb-cap-border); border-radius: 10px; background: var(--lb-cap-surface-soft); }
+  border: 1px solid var(--lb-cap-border); border-radius: 10px; background: var(--lb-cap-surface-soft); min-width: 0; }
 .lb-cap-import-text { min-width: 0; flex: 1; }
-.lb-cap-import-list { display: grid; gap: 8px; max-height: 280px; overflow-y: auto; }
+.lb-cap-import-text .lb-cap-row-title { flex-wrap: nowrap; }
+.lb-cap-import-action { display: flex; align-items: center; justify-content: flex-end; flex: none; min-width: 64px; }
+.lb-cap-import-list { display: grid; gap: 8px; align-content: start; max-height: 340px; overflow-y: auto; padding-right: 2px; }
 .lb-cap-import-file { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--lb-cap-muted); }
 .lb-cap-kv { display: grid; gap: 8px; min-width: 0; }
 .lb-cap-kv-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 8px; align-items: center; min-width: 0; }
