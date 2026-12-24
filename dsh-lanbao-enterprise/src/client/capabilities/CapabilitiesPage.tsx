@@ -526,6 +526,10 @@ export function CapabilitiesPage(_props: PropsRuntime<'main'>) {
         validationError = `不支持的文件名：${path || '空文件名'}`
         break
       }
+      if (path.toLowerCase() === 'skill.md') {
+        validationError = 'SKILL.md 由上方指令内容编辑，不能作为附加文件添加'
+        break
+      }
       if (isTextFile(file)) {
         if (file.size > 512 * 1024) {
           validationError = `文件内容超过 512KB：${path}`
