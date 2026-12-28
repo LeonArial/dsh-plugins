@@ -57,8 +57,9 @@ CLI="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
 
 ### 兼容性
 
-- `engines.dsh` 限定 `>=0.3.0-rc.1 <0.4.0`，类型依赖固定在 `0.3.0-rc.5`
-- 0.3.0-rc.1 到 rc.5 之间插件使用的插槽与接口无破坏性变化；`settings.onboarding`、`sidebar.brand.*`、`conversation.hero.brand.mark` 仍可用，欢迎页品牌位不传 `className`
+- `engines.dsh` 限定 `>=0.3.0-rc.1 <0.5.0`，类型依赖固定在 `0.4.0-rc.1`
+- 0.3.0-rc.1 到 0.4.0-rc.1 之间插件使用的插槽与接口无破坏性变化；`settings.onboarding`、`sidebar.brand.*`、`conversation.hero.brand.mark` 仍可用，欢迎页品牌位不传 `className`
+- 0.4.0 的 Cordis 4.3 变更（关联服务键名改用 `:`、`ctx.on` 第三参数改为对象）不影响当前插件写法
 - 升级 dsh 时重点核对：插槽契约、欢迎页 DOM 结构、引导步骤排序
 
 ## 开发
@@ -66,7 +67,7 @@ CLI="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
 ```sh
 cd <插件目录>
 pnpm install
-pnpm typecheck   # 用 0.3.0-rc.5 的类型包校验插槽名和属性
+pnpm typecheck   # 用 0.4.0-rc.1 的类型包校验插槽名和属性
 pnpm build       # 产出 lib/index.js、lib/client.js、lib/assets/
 ```
 
