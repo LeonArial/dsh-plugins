@@ -18,6 +18,10 @@
 #   DISABLE_OFFICIAL_UPDATES
 #                     设为 1 时移除 app-update.yml 并停用内置更新检查；
 #                     没有 Apple Developer ID、改用 MDM/手动分发时使用
+#   LANBAO_SERVER_BASE_URL
+#                     内置企业插件连接的服务端地址，默认生产环境
+#                     https://agent.cscec8b.com.cn/lanbao-harness；
+#                     构建测试外壳时设为 https://agent-test.cscec8b.com.cn/lanbao-harness
 #   SIGN_IDENTITY     codesign 身份，默认 -（ad-hoc）；正式自更新必须用同一
 #                     Developer ID 身份签名，否则 Squirrel.Mac 会拒绝更新
 #   NOTARY_PROFILE    notarytool 的钥匙串凭据名；设置后自动提交公证并 staple
@@ -40,6 +44,7 @@ BRAND_NAME=${BRAND_NAME:-蓝宝}
 ICON_PNG=${ICON_PNG:-"$ROOT/assets/app-icon.png"}
 UPDATE_FEED_URL=${UPDATE_FEED_URL:-}
 DISABLE_OFFICIAL_UPDATES=${DISABLE_OFFICIAL_UPDATES:-0}
+LANBAO_SERVER_BASE_URL=${LANBAO_SERVER_BASE_URL:-https://agent.cscec8b.com.cn/lanbao-harness}
 SIGN_IDENTITY=${SIGN_IDENTITY:--}
 NOTARY_PROFILE=${NOTARY_PROFILE:-}
 UPDATE_MODE=official
@@ -58,6 +63,10 @@ fail() {
 [ -f "$ICON_PNG" ] || fail "找不到图标文件：$ICON_PNG"
 case "$BRAND_NAME" in
   */* | *:* | .*) fail "品牌名不能包含 / 或 :，也不能以点开头：$BRAND_NAME" ;;
+esac
+case "$LANBAO_SERVER_BASE_URL" in
+  http://* | https://*) ;;
+  *) fail "LANBAO_SERVER_BASE_URL 必须是 http(s) 地址：$LANBAO_SERVER_BASE_URL" ;;
 esac
 
 SOURCE_APP=$(cd "$SOURCE_APP" && pwd)
@@ -199,6 +208,29 @@ for package in dsh-lanbao-brand dsh-lanbao-enterprise; do
   cp -R "$plugin_src/lib" "$PLUGIN_DEST/$package/lib"
   cp "$plugin_src/cordis.patch.yml" "$PLUGIN_DEST/$package/cordis.patch.yml"
 done
+
+# 外壳内置的企业插件按目标环境写入服务端地址；插件源码里的默认值仍是测试地址，
+# 避免开发环境直接运行时连到生产。
+echo "内置插件服务端地址：$LANBAO_SERVER_BASE_URL"
+python3 - "$PLUGIN_DEST/dsh-lanbao-enterprise/cordis.patch.yml" "$LANBAO_SERVER_BASE_URL" <<'PY'
+import json
+import sys
+
+path, base = sys.argv[1], sys.argv[2].rstrip('/')
+text = open(path, encoding='utf-8').read()
+needle = '      name: dsh-lanbao-enterprise'
+if needle not in text:
+    raise SystemExit(f'插件补丁缺少企业插件行：{path}')
+if 'serverBaseUrl' in text:
+    raise SystemExit(f'插件补丁已配置 serverBaseUrl：{path}')
+text = text.replace(
+    needle,
+    needle + '\n      config:\n        serverBaseUrl: ' + json.dumps(base),
+    1,
+)
+with open(path, 'w', encoding='utf-8') as f:
+    f.write(text)
+PY
 
 echo "重新签名（${SIGN_IDENTITY}）"
 # 扩展属性里的 Finder 信息会让 codesign 拒绝签名。
